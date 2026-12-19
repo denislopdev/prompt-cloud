@@ -4,9 +4,7 @@ This page builds a prompt from one-word directions. On the left is a 3D sphere o
 
 ## How to open
 
-The live page is published with GitHub Pages when that site is enabled.
-
-To run it locally, serve this folder over HTTP. The page loads the vendored Three.js files, so `npm install` is optional.
+Serve this folder over HTTP. The page loads the vendored Three.js files, so `npm install` is optional.
 
 ```bash
 cd prompt-cloud
