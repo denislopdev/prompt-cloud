@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Облако тегов — генератор промптов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>Облако тегов</h1>
+          <p>Одно слово — одно направление промпта</p>
+        </div>
+      </div>
+      <div class="mode-wrap">
+        <span class="mode-label" id="mode-label">Режим</span>
+        <div class="mode-control" role="radiogroup" aria-labelledby="mode-label">
+          <button type="button" class="mode-btn is-active" role="radio" aria-checked="true" data-mode="video">Видео</button>
+          <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="image">Изображение</button>
+          <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="text">Текст</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="cloud-pane" aria-label="Трёхмерное облако тегов">
+        <div id="cloud" class="cloud" tabindex="0"></div>
+        <p class="hint">Перетащите сферу, чтобы повернуть. Нажмите слово, чтобы выбрать направление.</p>
+      </section>
+
+      <aside class="panel" aria-label="Сборка промпта">
+        <div class="panel-head">
+          <h2>Этапы промпта</h2>
+          <p id="panel-lead">Нажмите тег слева. Каждый выбранный тег станет этапом: краткое пояснение и фрагмент промпта.</p>
+        </div>
+
+        <ol id="stages" class="stages"></ol>
+        <p id="stages-empty" class="empty">Пока ничего не выбрано. Начните с тега на сфере.</p>
+
+        <div class="prompt-block">
+          <div class="prompt-head">
+            <h3>Полный промпт</h3>
+            <button type="button" id="copy-prompt" class="ghost-btn" disabled>Копировать</button>
+          </div>
+          <p id="prompt" class="prompt" data-empty="true">Промпт появится после выбора первого тега.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
