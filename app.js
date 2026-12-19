@@ -2,208 +2,235 @@ import * as THREE from "three";
 import { CSS3DRenderer, CSS3DSprite } from "three/addons/renderers/CSS3DRenderer.js";
 
 const TAGS = [
-  {
-    word: "sun",
-    explain: {
-      video: "Sets warm daylight and a clear sky.",
-      image: "Makes the frame sunny and warm.",
-      text: "Introduces the motif of a sunny day.",
-    },
-    fragment: {
-      video: "sunny day",
-      image: "sunlight",
-      text: "sunny day",
-    },
-  },
-  {
-    word: "snow",
-    explain: {
-      video: "Adds snow around the scene and in the air.",
-      image: "Covers the space with snow.",
-      text: "Adds the image of snow around.",
-    },
-    fragment: {
-      video: "snow around",
-      image: "snow around",
-      text: "snow lies around",
-    },
-  },
-  {
-    word: "winter",
-    explain: {
-      video: "Moves the scene into winter.",
-      image: "Sets a winter atmosphere.",
-      text: "Makes the story wintry.",
-    },
-    fragment: {
-      video: "winter landscape",
-      image: "winter atmosphere",
-      text: "in winter",
-    },
-  },
-  {
-    word: "wind",
-    explain: {
-      video: "Adds moving air: snow and fabric stir.",
-      image: "Shows traces of wind in the frame.",
-      text: "Introduces a sense of wind.",
-    },
-    fragment: {
-      video: "light wind",
-      image: "wind in the frame",
-      text: "wind blows",
-    },
-  },
-  mk("rain", "A wet street and drops in the frame.", "rain", "it is raining"),
-  mk("fog", "Soft haze and a muted distance.", "fog", "thick fog"),
-  mk("night", "Dark hours and sparse light.", "night scene", "at night"),
-  mk("dawn", "First light and long cold shadows.", "dawn", "at dawn"),
-  mk("sunset", "Low warm sun and long shadows.", "sunset", "at sunset"),
-  mk("autumn", "Yellow leaves and cool air.", "autumn day", "in autumn"),
-  mk("spring", "Meltwater and fresh green.", "spring day", "in spring"),
-  mk("summer", "Bright light and saturated color.", "summer day", "in summer"),
-  mk("forest", "Trees, needles, and depth of woods.", "forest around", "in the forest"),
-  mk("sea", "A water horizon and salt air.", "sea", "by the sea"),
-  mk("mountains", "Ridges and a high horizon.", "mountains behind", "in the mountains"),
-  mk("city", "Streets, facades, and urban rhythm.", "city backdrop", "in the city"),
-  mk("street", "Sidewalk, signs, and passersby.", "street", "on the street"),
-  mk("fire", "Warm living light of flame.", "fire nearby", "a fire burns"),
-  mk("ice", "A shining crust and cold gleam.", "ice", "ice underfoot"),
-  mk("moon", "Cold night light.", "moonlight", "by moonlight"),
-  mk("stars", "Clear sky and point light.", "starry sky", "under the stars"),
-  mk("clouds", "Soft sky and changing light.", "clouds", "cloudy sky"),
-  mk("storm", "Heavy sky and sharp flashes.", "storm", "a storm approaches"),
-  mk("river", "Current and reflections on water.", "river", "by the river"),
-  mk("field", "Open space and a low horizon.", "field", "in the field"),
-  mk("desert", "Sand, heat, and an empty horizon.", "desert", "in the desert"),
-  mk("twilight", "The blue hour between day and night.", "twilight", "at twilight"),
-  mk("noon", "High sun and short shadows.", "noon", "at noon"),
-  mk("morning", "Fresh light at the start of day.", "morning", "in the morning"),
-  mk("evening", "Soft light at the end of day.", "evening", "in the evening"),
-  mk("silence", "Little motion and a calm rhythm.", "quiet scene", "in silence"),
-  mk("crowd", "Many people and a lively background.", "crowd around", "in the crowd"),
-  mk("speed", "Fast motion of camera or subject.", "fast motion", "at speed"),
-  mk("macro", "A large detail and shallow depth.", "macro shot", "close-up"),
-  mk("portrait", "A person as the main subject.", "portrait", "portrait of the hero"),
-  mk("landscape", "Space matters more than the figure.", "wide landscape", "landscape"),
-  mk("neon", "Colored artificial light.", "neon light", "neon lights"),
-  mk("pastel", "A soft muted palette.", "pastel tones", "pastel colors"),
-  mk("contrast", "A sharp split of light and shadow.", "high contrast", "contrast light"),
-  mk("smoke", "Translucent clouds in the air.", "smoke", "clouds of smoke"),
-  mk("steam", "Warm vapor over a surface.", "steam", "steam rises"),
-  mk("dust", "Particles hanging in light beams.", "dust in the air", "dusty air"),
-  mk("leaves", "Foliage as scene texture.", "leaves", "fallen leaves"),
-  mk("flowers", "Color and living detail.", "flowers", "flowers around"),
-  mk("grass", "Low green in the foreground.", "grass", "tall grass"),
-  mk("sand", "Loose earth texture.", "sand", "sand underfoot"),
-  mk("stones", "A hard uneven surface.", "stones", "stony ground"),
-  mk("glass", "Reflections and transparent planes.", "glass", "glass surfaces"),
-  mk("metal", "Cold shine and hard highlights.", "metal", "metallic shine"),
-  mk("wood", "Warm wood texture.", "wood", "wooden surfaces"),
-  mk("water", "Highlights and a moving surface.", "water", "water nearby"),
-  mk("wave", "Rhythm of water and shore motion.", "waves", "a wave rolls in"),
-  mk("birds", "Living motion in the sky.", "birds in the sky", "birds fly"),
-  mk("horse", "An animal as the scene direction.", "horse", "a horse in frame"),
-  mk("car", "Vehicle and road.", "car", "a car on the road"),
-  mk("train", "Rails and long motion.", "train", "a train passes"),
-  mk("bridge", "A crossing over space.", "bridge", "on the bridge"),
-  mk("castle", "Stone, towers, and an old silhouette.", "castle", "an old castle"),
-  mk("market", "Stalls, color, and noise.", "market", "at the market"),
-  mk("cafe", "Tables and a warm interior.", "cafe", "in a cafe"),
-  mk("window", "A frame of light and a view out.", "view from a window", "by the window"),
-  mk("door", "A threshold between places.", "door", "an open door"),
-  mk("stairs", "Steps and vertical rhythm.", "stairs", "on the stairs"),
-  mk("roof", "Height and the city from above.", "roof", "on the roof"),
-  mk("balcony", "The edge of a house and a view out.", "balcony", "on the balcony"),
-  mk("beach", "Sand by the water.", "beach", "on the beach"),
-  mk("island", "Land surrounded by water.", "island", "on the island"),
-  mk("waterfall", "Falling water and spray.", "waterfall", "by the waterfall"),
-  mk("cave", "Stone and low light.", "cave", "in the cave"),
-  mk("path", "A narrow way through space.", "path", "along the path"),
-  mk("frost", "Rime, cold, and sharp air.", "frost", "hard frost"),
-  mk("rime", "A white crust on surfaces.", "rime", "everything in rime"),
-  mk("blizzard", "Snow and wind together.", "blizzard", "a blizzard blows"),
-  mk("heat", "Haze and heavy light.", "heat", "intense heat"),
-  mk("light", "A clear source of illumination.", "bright light", "plenty of light"),
-  mk("shadow", "Dark planes and depth.", "deep shadows", "long shadows"),
-  mk("highlight", "A short bright glint.", "highlights", "light highlights"),
-  mk("silhouette", "A figure against the light.", "silhouette", "silhouette against the background"),
-  mk("motion", "Camera or subject does not stay still.", "smooth motion", "in motion"),
-  mk("calm", "Slow rhythm and steadiness.", "calm frame", "at rest"),
-  mk("close", "The subject fills almost the whole frame.", "close shot", "close"),
-  mk("wide", "Lots of space around the subject.", "wide shot", "wide frame"),
-  mk("above", "A view from height.", "view from above", "camera above"),
-  mk("side", "A side angle.", "side view", "camera from the side"),
-].filter((tag) =>
-  [
-    "sun",
-    "snow",
-    "wind",
-    "winter",
-    "rain",
-    "fog",
-    "night",
-    "dawn",
-    "sunset",
-    "autumn",
-    "spring",
-    "summer",
-    "forest",
-    "sea",
-    "mountains",
-    "city",
-    "fire",
-    "ice",
-    "moon",
-    "stars",
-    "clouds",
-    "storm",
-    "river",
-    "field",
-    "twilight",
-    "silence",
-    "landscape",
-    "neon",
-    "smoke",
-    "leaves",
-    "water",
-    "wave",
-    "train",
-    "bridge",
-    "castle",
-    "beach",
-    "frost",
-    "light",
-    "shadow",
-    "motion",
-  ].includes(tag.word)
-);
+  tag("sun", "Sets warm daylight and a clear sky.", [
+    "A faint warmth barely touches the scene.",
+    "Soft sunlight rests on the subject.",
+    "Warm daylight shapes a clear day.",
+    "Strong sunlight floods the frame.",
+    "Harsh, brilliant sun dominates the shot.",
+  ]),
+  tag("snow", "Adds snow around the scene and in the air.", [
+    "A few flakes drift through the air.",
+    "Light snow dusts the ground.",
+    "Snow lies around the scene.",
+    "Heavy snow covers the landscape.",
+    "Deep snow swallows the ground and fills the air.",
+  ]),
+  tag("winter", "Moves the scene into winter.", [
+    "A faint winter chill touches the air.",
+    "The day leans toward winter.",
+    "The season reads clearly as winter.",
+    "A hard winter holds the landscape.",
+    "Deep winter locks the entire scene in cold.",
+  ]),
+  tag("wind", "Adds moving air across the scene.", [
+    "The air barely stirs.",
+    "A light wind moves loose fabric.",
+    "Wind travels through the frame.",
+    "Strong wind drives the scene.",
+    "Violent wind tears across everything in view.",
+  ]),
+  tag("fog", "Adds haze and muted distance.", [
+    "A faint haze barely touches the distance.",
+    "A light fog softens the far edges.",
+    "Fog hangs in the scene.",
+    "Dense fog closes in around the subject.",
+    "The frame is filled with very heavy fog.",
+  ]),
+  tag("autumn", "Turns the scene toward autumn.", [
+    "A hint of autumn color appears.",
+    "The day leans into early autumn.",
+    "Autumn settles over the landscape.",
+    "Rich autumn color fills the frame.",
+    "Late autumn saturates every surface.",
+  ]),
+  tag("rain", "Adds rain and wet surfaces.", [
+    "A few drops mark the air.",
+    "Light rain dampens the scene.",
+    "Rain falls through the frame.",
+    "Heavy rain soaks the landscape.",
+    "A downpour overwhelms the shot.",
+  ]),
+  tag("leaves", "Uses foliage as scene texture.", [
+    "A few leaves rest in the foreground.",
+    "Leaves gather at the edges.",
+    "Fallen leaves cover the ground.",
+    "Falling leaves fill the air.",
+    "A storm of falling leaves surrounds the subject.",
+  ]),
+  tag("sunset", "Uses a low warm sun and long shadows.", [
+    "A faint warm glow touches the horizon.",
+    "Soft sunset light warms the edges.",
+    "Sunset light stretches across the scene.",
+    "A vivid sunset dominates the sky.",
+    "A blazing sunset floods the entire frame.",
+  ]),
+  tag("storm", "Adds a heavy sky and unsettled weather.", [
+    "The sky darkens only slightly.",
+    "Unsettled weather gathers at the horizon.",
+    "Bad weather moves through the scene.",
+    "A strong storm closes in.",
+    "A violent storm overwhelms the frame.",
+  ]),
+  mk("night", "Dark hours and sparse light."),
+  mk("dawn", "First light and long cold shadows."),
+  mk("spring", "Meltwater and fresh green."),
+  mk("summer", "Bright light and saturated color."),
+  mk("forest", "Trees, needles, and depth of woods."),
+  mk("sea", "A water horizon and salt air."),
+  mk("mountains", "Ridges and a high horizon."),
+  mk("city", "Streets, facades, and urban rhythm."),
+  mk("street", "Sidewalk, signs, and passersby."),
+  mk("fire", "Warm living light of flame."),
+  mk("ice", "A shining crust and cold gleam."),
+  mk("moon", "Cold night light."),
+  mk("stars", "Clear sky and point light."),
+  mk("clouds", "Soft sky and changing light."),
+  mk("river", "Current and reflections on water."),
+  mk("field", "Open space and a low horizon."),
+  mk("desert", "Sand, heat, and an empty horizon."),
+  mk("twilight", "The blue hour between day and night."),
+  mk("noon", "High sun and short shadows."),
+  mk("morning", "Fresh light at the start of day."),
+  mk("evening", "Soft light at the end of day."),
+  mk("silence", "Little motion and a calm rhythm."),
+  mk("crowd", "Many people and a lively background."),
+  mk("speed", "Fast motion of camera or subject."),
+  mk("macro", "A large detail and shallow depth."),
+  mk("portrait", "A person as the main subject."),
+  mk("landscape", "Space matters more than the figure."),
+  mk("neon", "Colored artificial light."),
+  mk("pastel", "A soft muted palette."),
+  mk("contrast", "A sharp split of light and shadow."),
+  mk("smoke", "Translucent clouds in the air."),
+  mk("steam", "Warm vapor over a surface."),
+  mk("dust", "Particles hanging in light beams."),
+  mk("flowers", "Color and living detail."),
+  mk("grass", "Low green in the foreground."),
+  mk("sand", "Loose earth texture."),
+  mk("stones", "A hard uneven surface."),
+  mk("glass", "Reflections and transparent planes."),
+  mk("metal", "Cold shine and hard highlights."),
+  mk("wood", "Warm wood texture."),
+  mk("water", "Highlights and a moving surface."),
+  mk("wave", "Rhythm of water and shore motion."),
+  mk("birds", "Living motion in the sky."),
+  mk("horse", "An animal as the scene direction."),
+  mk("car", "Vehicle and road."),
+  mk("train", "Rails and long motion."),
+  mk("bridge", "A crossing over space."),
+  mk("castle", "Stone, towers, and an old silhouette."),
+  mk("market", "Stalls, color, and noise."),
+  mk("cafe", "Tables and a warm interior."),
+  mk("window", "A frame of light and a view out."),
+  mk("door", "A threshold between places."),
+  mk("stairs", "Steps and vertical rhythm."),
+  mk("roof", "Height and the city from above."),
+  mk("balcony", "The edge of a house and a view out."),
+  mk("beach", "Sand by the water."),
+  mk("island", "Land surrounded by water."),
+  mk("waterfall", "Falling water and spray."),
+  mk("cave", "Stone and low light."),
+  mk("path", "A narrow way through space."),
+  mk("frost", "Rime, cold, and sharp air."),
+  mk("rime", "A white crust on surfaces."),
+  mk("blizzard", "Snow and wind together."),
+  mk("heat", "Haze and heavy light."),
+  mk("light", "A clear source of illumination."),
+  mk("shadow", "Dark planes and depth."),
+  mk("highlight", "A short bright glint."),
+  mk("silhouette", "A figure against the light."),
+  mk("motion", "Camera or subject does not stay still."),
+  mk("calm", "Slow rhythm and steadiness."),
+  mk("close", "The subject fills almost the whole frame."),
+  mk("wide", "Lots of space around the subject."),
+  mk("above", "A view from height."),
+  mk("side", "A side angle."),
+  mk("mist", "Thin moisture softening the air."),
+  mk("drizzle", "Fine rain and damp surfaces."),
+  mk("thunder", "A storm voice over the scene."),
+  mk("hail", "Hard ice falling through the air."),
+  mk("meadow", "Open grass and wild growth."),
+  mk("harbor", "Boats, water, and a working shore."),
+  mk("alley", "A narrow passage between walls."),
+  mk("lantern", "A small warm pool of light."),
+  mk("candle", "A close, flickering flame."),
+  mk("ruins", "Broken stone and abandoned structure."),
+  mk("garden", "Cultivated plants and quiet paths."),
+  mk("orchard", "Fruit trees in ordered rows."),
+  mk("cliff", "A sheer drop and open air."),
+  mk("canyon", "Deep rock walls and a winding floor."),
+  mk("valley", "Low land held between slopes."),
+  mk("embers", "Glowing remains of a fire."),
+  mk("ash", "Fine gray residue in the air."),
+  mk("silk", "Soft cloth with a quiet sheen."),
+  mk("velvet", "Deep fabric with heavy light."),
+  mk("mirror", "A reflective surface and doubled space."),
+  mk("overcast", "A flat gray sky with even light."),
+  mk("thunderhead", "A towering storm cloud."),
+  mk("puddle", "Standing water and reflections."),
+  mk("mud", "Wet earth and heavy tracks."),
+  mk("pine", "Dark needles and forest scent."),
+  mk("birch", "Pale bark and light leaves."),
+  mk("cabin", "A small wooden shelter."),
+  mk("lighthouse", "A coastal tower and guiding light."),
+  mk("ferry", "A boat crossing open water."),
+  mk("bicycle", "A light vehicle and street motion."),
+  mk("umbrella", "Shelter against rain."),
+  mk("scarf", "Cloth moving in cold air."),
+  mk("boots", "Footsteps on wet or snowy ground."),
+  mk("horizon", "The far line where land meets sky."),
+];
 
-function mk(word, explain, videoFragment, textFragment) {
+const RELATED = {
+  autumn: ["sunset", "storm", "leaves", "wind", "rain"],
+  winter: ["snow", "frost", "wind", "ice", "silence"],
+  sun: ["summer", "noon", "light", "heat"],
+  snow: ["winter", "frost", "wind", "blizzard"],
+  fog: ["mist", "dawn", "silence", "overcast"],
+  rain: ["drizzle", "puddle", "umbrella", "storm", "overcast"],
+  wind: ["leaves", "clouds", "motion", "scarf"],
+  night: ["moon", "stars", "neon", "silence"],
+  sea: ["wave", "beach", "horizon", "harbor"],
+  forest: ["pine", "path", "mist", "leaves"],
+  city: ["street", "neon", "crowd", "rain"],
+  storm: ["rain", "wind", "thunder", "clouds"],
+  sunset: ["autumn", "clouds", "silhouette", "evening"],
+  leaves: ["autumn", "wind", "forest", "rain"],
+};
+
+const FEATURED = new Set(["sun", "snow", "winter", "autumn", "fog"]);
+const FAVORITES_KEY = "prompt-cloud-favorites";
+
+function tag(word, explain, sentences) {
+  return { word, explain, sentences };
+}
+
+function mk(word, explain) {
   return {
     word,
-    explain: {
-      video: explain,
-      image: explain,
-      text: explain,
-    },
-    fragment: {
-      video: videoFragment,
-      image: videoFragment,
-      text: textFragment,
-    },
+    explain,
+    sentences: [
+      `There is only a faint suggestion of ${word}.`,
+      `A light presence of ${word} stays in the background.`,
+      `${capitalize(word)} is clearly present in the scene.`,
+      `${capitalize(word)} strongly shapes the shot.`,
+      `The shot is dominated by intense ${word}.`,
+    ],
   };
 }
 
-const MODE_LEAD = {
-  video: "Cinematic video",
-  image: "Image",
-  text: "Text",
+const MODE_OPEN = {
+  video: "Create a cinematic video.",
+  image: "Create a polished still image.",
+  text: "Write a vivid descriptive passage.",
 };
 
 const state = {
   mode: "video",
   stages: [],
+  favorites: loadFavorites(),
+  clusterWord: null,
 };
 
 const cloudEl = document.getElementById("cloud");
@@ -213,7 +240,7 @@ const promptEl = document.getElementById("prompt");
 const copyBtn = document.getElementById("copy-prompt");
 const leadEl = document.getElementById("panel-lead");
 
-const tagByWord = new Map(TAGS.map((tag) => [tag.word, tag]));
+const tagByWord = new Map(TAGS.map((item) => [item.word, item]));
 const sprites = [];
 
 let camera;
@@ -234,6 +261,7 @@ const pointer = {
   lastT: 0,
   dragging: false,
   targetWord: null,
+  heartWord: null,
 };
 
 const spin = {
@@ -245,6 +273,7 @@ const spin = {
 
 const DRAG_THRESHOLD = 8;
 const _world = new THREE.Vector3();
+const _target = new THREE.Vector3();
 
 initCloud();
 bindUi();
@@ -262,24 +291,42 @@ function initCloud() {
   group = new THREE.Group();
   scene.add(group);
 
-  TAGS.forEach((tag) => {
+  TAGS.forEach((item) => {
     const el = document.createElement("div");
     el.className = "tag";
-    el.dataset.word = tag.word;
+    el.dataset.word = item.word;
     el.setAttribute("role", "button");
-    el.setAttribute("aria-label", tag.word);
+    el.setAttribute("aria-label", item.word);
 
     const label = document.createElement("span");
     label.className = "tag-label";
-    label.textContent = tag.word;
+    label.textContent = item.word;
+
+    const heart = document.createElement("button");
+    heart.type = "button";
+    heart.className = "tag-heart";
+    heart.dataset.heart = item.word;
+    heart.setAttribute("aria-label", `Favorite ${item.word}`);
+    heart.textContent = "♡";
+
     el.appendChild(label);
+    el.appendChild(heart);
 
     const sprite = new CSS3DSprite(el);
     group.add(sprite);
-    sprites.push({ tag, sprite, el, label });
+    sprites.push({
+      tag: item,
+      sprite,
+      el,
+      label,
+      heart,
+      home: new THREE.Vector3(),
+      target: new THREE.Vector3(),
+    });
   });
 
   layoutSphere();
+  syncFavoriteMarks();
 
   renderer = new CSS3DRenderer();
   renderer.setSize(width, height);
@@ -312,7 +359,8 @@ function onPointerDown(event) {
   pointer.lastY = event.clientY;
   pointer.lastT = performance.now();
   pointer.dragging = false;
-  pointer.targetWord = wordFromEvent(event);
+  pointer.heartWord = heartFromEvent(event);
+  pointer.targetWord = pointer.heartWord ? null : wordFromEvent(event);
   focusTween = null;
   spin.vx = 0;
   spin.vy = 0;
@@ -351,9 +399,11 @@ function onPointerUp(event) {
   if (pointer.id !== event.pointerId) return;
   const wasDrag = pointer.dragging;
   const word = pointer.targetWord;
+  const heartWord = pointer.heartWord;
   pointer.id = null;
   pointer.dragging = false;
   pointer.targetWord = null;
+  pointer.heartWord = null;
   cloudEl.classList.remove("is-dragging");
   try {
     cloudEl.releasePointerCapture(event.pointerId);
@@ -369,6 +419,10 @@ function onPointerUp(event) {
 
   spin.vx = 0;
   spin.vy = 0;
+  if (heartWord) {
+    toggleFavorite(heartWord);
+    return;
+  }
   if (word) selectTag(word);
 }
 
@@ -377,10 +431,17 @@ function wordFromEvent(event) {
   return node ? node.dataset.word : null;
 }
 
+function heartFromEvent(event) {
+  const node = event.target instanceof Element ? event.target.closest(".tag-heart") : null;
+  return node ? node.dataset.heart : null;
+}
+
 function selectTag(word) {
   if (state.stages.some((stage) => stage.word === word)) return;
-  state.stages.push({ word, connected: true });
+  state.stages.push({ word, connected: true, strength: 2 });
+  state.clusterWord = word;
   syncTagMarks();
+  updateClusterTargets();
   renderPanel();
   const item = sprites.find((sprite) => sprite.tag.word === word);
   if (item) {
@@ -391,7 +452,11 @@ function selectTag(word) {
 
 function removeTag(word) {
   state.stages = state.stages.filter((stage) => stage.word !== word);
+  if (state.clusterWord === word) {
+    state.clusterWord = state.stages.length ? state.stages[state.stages.length - 1].word : null;
+  }
   syncTagMarks();
+  updateClusterTargets();
   renderPanel();
 }
 
@@ -401,6 +466,15 @@ function toggleConnect(word) {
   stage.connected = !stage.connected;
   syncTagMarks();
   renderPanel();
+}
+
+function setStrength(word, value) {
+  const stage = state.stages.find((item) => item.word === word);
+  if (!stage) return;
+  stage.strength = clamp(Number(value), 0, 4);
+  const phrase = stagesEl.querySelector(`.stage[data-word="${cssEscape(word)}"] .stage-fragment`);
+  if (phrase) phrase.textContent = sentenceFor(stage);
+  refreshPrompt();
 }
 
 function moveStage(word, delta) {
@@ -422,74 +496,66 @@ function reorderStage(fromWord, toWord) {
   renderPanel();
 }
 
+function toggleFavorite(word) {
+  if (state.favorites.has(word)) state.favorites.delete(word);
+  else state.favorites.add(word);
+  saveFavorites();
+  syncFavoriteMarks();
+}
+
+function loadFavorites() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return new Set(Array.isArray(raw) ? raw.filter((item) => typeof item === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFavorites() {
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify([...state.favorites]));
+}
+
 function syncTagMarks() {
   const selected = new Map(state.stages.map((stage) => [stage.word, stage]));
-  sprites.forEach(({ tag, el }) => {
-    const stage = selected.get(tag.word);
+  sprites.forEach(({ tag: item, el }) => {
+    const stage = selected.get(item.word);
     el.classList.toggle("is-selected", Boolean(stage));
     el.classList.toggle("is-disconnected", Boolean(stage && !stage.connected));
+    el.classList.toggle("is-related", isRelatedVisible(item.word));
   });
+}
+
+function syncFavoriteMarks() {
+  sprites.forEach(({ tag: item, el, heart }) => {
+    const on = state.favorites.has(item.word);
+    el.classList.toggle("is-favorite", on);
+    heart.textContent = on ? "♥" : "♡";
+    heart.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function isRelatedVisible(word) {
+  if (!state.clusterWord) return false;
+  return relatedWords(state.clusterWord).includes(word);
+}
+
+function relatedWords(word) {
+  return (RELATED[word] || []).filter((item) => tagByWord.has(item));
+}
+
+function sentenceFor(stage) {
+  const item = tagByWord.get(stage.word);
+  return item.sentences[stage.strength] || item.sentences[2];
 }
 
 function assembledPrompt() {
-  const parts = state.stages
-    .filter((stage) => stage.connected)
-    .map((stage) => tagByWord.get(stage.word).fragment[state.mode]);
+  const parts = state.stages.filter((stage) => stage.connected).map((stage) => sentenceFor(stage));
   if (!parts.length) return "";
-  return `${MODE_LEAD[state.mode]}: ${parts.join(", ")}.`;
+  return `${MODE_OPEN[state.mode]} ${parts.join(" ")}`;
 }
 
-function renderPanel() {
-  stagesEl.innerHTML = "";
-  emptyEl.hidden = state.stages.length > 0;
-
-  state.stages.forEach((stage, index) => {
-    const tag = tagByWord.get(stage.word);
-    const item = document.createElement("li");
-    item.className = "stage" + (stage.connected ? "" : " is-disconnected");
-    item.dataset.word = stage.word;
-    item.draggable = true;
-
-    item.innerHTML = `
-      <div class="stage-top">
-        <span class="stage-index">${index + 1}</span>
-        <span class="stage-word">${escapeHtml(stage.word)}</span>
-        <span class="stage-handle" title="Drag stage" aria-hidden="true">⋮⋮</span>
-      </div>
-      <p class="stage-explain">${escapeHtml(tag.explain[state.mode])}</p>
-      <p class="stage-fragment">${escapeHtml(tag.fragment[state.mode])}</p>
-      <div class="stage-actions">
-        <button type="button" class="stage-btn" data-act="up">Up</button>
-        <button type="button" class="stage-btn" data-act="down">Down</button>
-        <button type="button" class="stage-btn" data-act="disconnect">${stage.connected ? "Disconnect" : "Connect"}</button>
-        <button type="button" class="stage-btn danger" data-act="remove">Remove</button>
-      </div>
-    `;
-
-    item.addEventListener("dragstart", (event) => {
-      item.classList.add("is-dragging");
-      event.dataTransfer.setData("text/plain", stage.word);
-      event.dataTransfer.effectAllowed = "move";
-    });
-    item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
-    item.addEventListener("dragover", (event) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
-    });
-    item.addEventListener("drop", (event) => {
-      event.preventDefault();
-      const fromWord = event.dataTransfer.getData("text/plain");
-      reorderStage(fromWord, stage.word);
-    });
-
-    item.querySelector('[data-act="up"]').addEventListener("click", () => moveStage(stage.word, -1));
-    item.querySelector('[data-act="down"]').addEventListener("click", () => moveStage(stage.word, 1));
-    item.querySelector('[data-act="disconnect"]').addEventListener("click", () => toggleConnect(stage.word));
-    item.querySelector('[data-act="remove"]').addEventListener("click", () => removeTag(stage.word));
-
-    stagesEl.appendChild(item);
-  });
-
+function refreshPrompt() {
   const prompt = assembledPrompt();
   if (prompt) {
     promptEl.textContent = prompt;
@@ -500,13 +566,87 @@ function renderPanel() {
     promptEl.dataset.empty = "true";
     copyBtn.disabled = true;
   }
+}
+
+function renderPanel() {
+  stagesEl.innerHTML = "";
+  emptyEl.hidden = state.stages.length > 0;
+
+  state.stages.forEach((stage, index) => {
+    const item = tagByWord.get(stage.word);
+    const row = document.createElement("li");
+    row.className = "stage" + (stage.connected ? "" : " is-disconnected");
+    row.dataset.word = stage.word;
+    row.draggable = true;
+
+    row.innerHTML = `
+      <div class="stage-top">
+        <span class="stage-index">${index + 1}</span>
+        <span class="stage-word">${escapeHtml(stage.word)}</span>
+        <div class="strength" data-strength>
+          <button type="button" class="strength-btn" data-act="weaker" aria-label="Decrease strength">−</button>
+          <input class="strength-slider" type="range" min="0" max="4" step="1" value="${stage.strength}" aria-label="Strength for ${escapeHtml(stage.word)}" />
+          <button type="button" class="strength-btn" data-act="stronger" aria-label="Increase strength">+</button>
+        </div>
+        <span class="stage-handle" title="Drag stage" aria-hidden="true">⋮⋮</span>
+      </div>
+      <p class="stage-explain">${escapeHtml(item.explain)}</p>
+      <p class="stage-fragment">${escapeHtml(sentenceFor(stage))}</p>
+      <div class="stage-actions">
+        <button type="button" class="stage-btn" data-act="up">Up</button>
+        <button type="button" class="stage-btn" data-act="down">Down</button>
+        <button type="button" class="stage-btn" data-act="disconnect">${stage.connected ? "Disconnect" : "Connect"}</button>
+        <button type="button" class="stage-btn danger" data-act="remove">Remove</button>
+      </div>
+    `;
+
+    row.addEventListener("dragstart", (event) => {
+      if (event.target.closest("[data-strength]")) {
+        event.preventDefault();
+        return;
+      }
+      row.classList.add("is-dragging");
+      event.dataTransfer.setData("text/plain", stage.word);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    row.addEventListener("dragend", () => row.classList.remove("is-dragging"));
+    row.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+    });
+    row.addEventListener("drop", (event) => {
+      event.preventDefault();
+      const fromWord = event.dataTransfer.getData("text/plain");
+      reorderStage(fromWord, stage.word);
+    });
+
+    const slider = row.querySelector(".strength-slider");
+    slider.addEventListener("input", () => setStrength(stage.word, slider.value));
+    slider.addEventListener("pointerdown", (event) => event.stopPropagation());
+    row.querySelector('[data-act="weaker"]').addEventListener("click", () => {
+      setStrength(stage.word, stage.strength - 1);
+      slider.value = String(state.stages.find((entry) => entry.word === stage.word).strength);
+    });
+    row.querySelector('[data-act="stronger"]').addEventListener("click", () => {
+      setStrength(stage.word, stage.strength + 1);
+      slider.value = String(state.stages.find((entry) => entry.word === stage.word).strength);
+    });
+    row.querySelector('[data-act="up"]').addEventListener("click", () => moveStage(stage.word, -1));
+    row.querySelector('[data-act="down"]').addEventListener("click", () => moveStage(stage.word, 1));
+    row.querySelector('[data-act="disconnect"]').addEventListener("click", () => toggleConnect(stage.word));
+    row.querySelector('[data-act="remove"]').addEventListener("click", () => removeTag(stage.word));
+
+    stagesEl.appendChild(row);
+  });
+
+  refreshPrompt();
 
   leadEl.textContent =
     state.mode === "video"
-      ? "Video mode. Each tag adds a stage and a short prompt fragment."
+      ? "Video mode. Each tag adds a stage. The slider sets how strongly it shapes the prompt."
       : state.mode === "image"
-        ? "Image mode. Fragments are written for a still frame."
-        : "Text mode. Fragments are written as directions for a description.";
+        ? "Image mode. Strength changes the wording of each stage."
+        : "Text mode. Strength changes the wording of each stage.";
 }
 
 function bindUi() {
@@ -557,17 +697,20 @@ function layoutSphere() {
 
   const assigned = assignSlots(slots);
   sprites.forEach((item, i) => {
-    item.sprite.position.copy(assigned[i]).multiplyScalar(sphereRadius);
+    item.home.copy(assigned[i]).multiplyScalar(sphereRadius);
+    item.sprite.position.copy(item.home);
+    item.target.copy(item.home);
   });
+  updateClusterTargets();
 }
 
 function assignSlots(slots) {
-  const featured = ["sun", "snow", "winter"];
+  const featured = ["sun", "snow", "winter", "autumn", "fog"];
   const rot = new THREE.Euler(spin.x, spin.y, 0, "XYZ");
   const ranked = slots
     .map((slot, index) => {
       const world = slot.clone().applyEuler(rot);
-      return { index, slot, z: world.z, x: world.x, y: world.y };
+      return { index, slot, z: world.z };
     })
     .sort((a, b) => b.z - a.z);
 
@@ -607,6 +750,34 @@ function assignSlots(slots) {
     cursor += 1;
   });
   return sprites.map((item) => byWord.get(item.tag.word));
+}
+
+function updateClusterTargets() {
+  sprites.forEach((item) => item.target.copy(item.home));
+  if (!state.clusterWord) return;
+
+  const anchor = sprites.find((item) => item.tag.word === state.clusterWord);
+  if (!anchor) return;
+
+  const related = relatedWords(state.clusterWord);
+  const normal = anchor.home.clone().normalize();
+  const helper = Math.abs(normal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const tangent = new THREE.Vector3().crossVectors(helper, normal).normalize();
+  const bitangent = new THREE.Vector3().crossVectors(normal, tangent).normalize();
+  const ring = 0.62;
+
+  related.forEach((word, index) => {
+    const item = sprites.find((sprite) => sprite.tag.word === word);
+    if (!item) return;
+    const angle = (index / related.length) * Math.PI * 2;
+    _target
+      .copy(normal)
+      .addScaledVector(tangent, Math.cos(angle) * ring)
+      .addScaledVector(bitangent, Math.sin(angle) * ring)
+      .normalize()
+      .multiplyScalar(sphereRadius);
+    item.target.copy(_target);
+  });
 }
 
 function bringSelectedToFront() {
@@ -657,36 +828,43 @@ function animate() {
     if (Math.abs(spin.vy) < 0.0004) spin.vy = 0;
   }
 
+  sprites.forEach((item) => {
+    item.sprite.position.lerp(item.target, 0.12);
+  });
+
   group.rotation.x = spin.x;
   group.rotation.y = spin.y;
   group.updateMatrixWorld(true);
 
   const selected = new Set(state.stages.map((stage) => stage.word));
-  sprites.forEach(({ tag, sprite, label, el }) => {
+  const related = new Set(state.clusterWord ? relatedWords(state.clusterWord) : []);
+  sprites.forEach(({ tag: item, sprite, label, el }) => {
     sprite.getWorldPosition(_world);
     const near = clamp((_world.z + sphereRadius) / (sphereRadius * 2), 0, 1);
-    const isSelected = selected.has(tag.word);
+    const isSelected = selected.has(item.word);
+    const isRelated = related.has(item.word);
     const onFront = _world.z > sphereRadius * 0.02;
     const scale = 0.86 + near * 0.28;
-    const opacity = isSelected ? Math.max(0.92, 0.35 + near * 0.65) : 0.22 + near * 0.78;
+    const opacity = isSelected || isRelated ? Math.max(0.88, 0.35 + near * 0.65) : 0.22 + near * 0.78;
     label.style.transform = `scale(${scale.toFixed(3)})`;
     label.style.opacity = opacity.toFixed(3);
-    el.style.zIndex = String(Math.round((isSelected ? 2000 : 0) + near * 1000));
-    el.dataset.front = onFront || isSelected ? "1" : "0";
-    el.style.visibility = onFront || isSelected ? "visible" : "hidden";
-    el.style.pointerEvents = onFront || isSelected ? "auto" : "none";
+    el.style.zIndex = String(Math.round((isSelected ? 3000 : isRelated ? 2000 : FEATURED.has(item.word) ? 1500 : 0) + near * 1000));
+    const keep = onFront || isSelected || isRelated || FEATURED.has(item.word);
+    el.dataset.front = keep ? "1" : "0";
+    el.style.visibility = keep ? "visible" : "hidden";
+    el.style.pointerEvents = keep ? "auto" : "none";
     el.classList.remove("is-occluded");
   });
 
   renderer.render(scene, camera);
-  resolveLabelCollisions(selected);
-  hideLabelsOutsideCloud(selected);
+  resolveLabelCollisions(selected, related);
+  hideLabelsOutsideCloud(selected, related);
 }
 
-function hideLabelsOutsideCloud(selected) {
+function hideLabelsOutsideCloud(selected, related) {
   const cloud = cloudEl.getBoundingClientRect();
   const pad = 10;
-  sprites.forEach(({ tag, el }) => {
+  sprites.forEach(({ tag: item, el }) => {
     if (el.style.visibility === "hidden") return;
     const rect = el.getBoundingClientRect();
     const inside =
@@ -694,7 +872,7 @@ function hideLabelsOutsideCloud(selected) {
       rect.right <= cloud.right - pad &&
       rect.top >= cloud.top + pad &&
       rect.bottom <= cloud.bottom - pad;
-    if (!inside && !selected.has(tag.word)) {
+    if (!inside && !selected.has(item.word) && !related.has(item.word) && !FEATURED.has(item.word)) {
       el.style.visibility = "hidden";
       el.style.pointerEvents = "none";
       el.classList.add("is-occluded");
@@ -702,7 +880,7 @@ function hideLabelsOutsideCloud(selected) {
   });
 }
 
-function resolveLabelCollisions(selected) {
+function resolveLabelCollisions(selected, related) {
   const visible = sprites
     .filter(({ el }) => el.dataset.front === "1")
     .map((item) => {
@@ -711,11 +889,15 @@ function resolveLabelCollisions(selected) {
         ...item,
         z: _world.z,
         selected: selected.has(item.tag.word),
-        rect: item.label.getBoundingClientRect(),
+        related: related.has(item.tag.word),
+        featured: FEATURED.has(item.tag.word),
+        rect: item.el.getBoundingClientRect(),
       };
     })
     .sort((a, b) => {
       if (a.selected !== b.selected) return a.selected ? -1 : 1;
+      if (a.related !== b.related) return a.related ? -1 : 1;
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
       return b.z - a.z;
     });
 
@@ -723,7 +905,7 @@ function resolveLabelCollisions(selected) {
   visible.forEach((item) => {
     const padded = inflate(item.rect, 6);
     const hits = kept.some((other) => overlaps(padded, other));
-    if (hits && !item.selected) {
+    if (hits && !item.selected && !item.related && !item.featured) {
       item.el.style.visibility = "hidden";
       item.el.style.pointerEvents = "none";
       item.el.classList.add("is-occluded");
@@ -755,6 +937,14 @@ function lerpAngle(from, to, t) {
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
+}
+
+function capitalize(value) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function cssEscape(value) {
+  return window.CSS && CSS.escape ? CSS.escape(value) : value;
 }
 
 function escapeHtml(value) {

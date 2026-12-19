@@ -342,6 +342,8 @@ h1 {
 .tag {
   position: absolute;
   pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
 }
 
 .tag-label {
@@ -386,6 +388,51 @@ h1 {
 .tag.is-disconnected .tag-label {
   color: #c9b48a;
   text-decoration: line-through;
+}
+
+.tag-heart {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(215, 246, 255, 0.7);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.tag.is-favorite .tag-heart,
+.tag-heart:hover {
+  color: #ff8fb3;
+}
+
+.tag.is-related .tag-label {
+  color: #b8f0c8;
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.strength-btn {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.strength-slider {
+  width: 72px;
+  accent-color: var(--gold);
 }
 
 @media (max-width: 920px) {
