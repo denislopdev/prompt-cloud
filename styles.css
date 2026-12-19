@@ -151,7 +151,7 @@ h1 {
   top: 16px;
   bottom: 48px;
   z-index: 6;
-  width: 118px;
+  width: 132px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -168,7 +168,7 @@ h1 {
   text-align: left;
   padding: 8px 10px;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -184,7 +184,7 @@ h1 {
   top: 0;
   right: 0;
   bottom: 0;
-  left: 136px;
+  left: 150px;
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -547,10 +547,10 @@ h1 {
   }
 
   .categories {
-    width: 96px;
+    width: 112px;
   }
 
   .cloud {
-    left: 112px;
+    left: 128px;
   }
 }

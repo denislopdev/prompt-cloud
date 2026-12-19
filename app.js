@@ -1,213 +1,6 @@
 import * as THREE from "three";
 import { CSS3DRenderer, CSS3DSprite } from "three/addons/renderers/CSS3DRenderer.js";
-
-const TAGS = [
-  tag("sun", "Sets warm daylight and a clear sky.", [
-    "A faint warmth barely touches the scene.",
-    "Soft sunlight rests on the subject.",
-    "Warm daylight shapes a clear day.",
-    "Strong sunlight floods the frame.",
-    "Harsh, brilliant sun dominates the shot.",
-  ]),
-  tag("snow", "Adds snow around the scene and in the air.", [
-    "A few flakes drift through the air.",
-    "Light snow dusts the ground.",
-    "Snow lies around the scene.",
-    "Heavy snow covers the landscape.",
-    "Deep snow swallows the ground and fills the air.",
-  ]),
-  tag("winter", "Moves the scene into winter.", [
-    "A faint winter chill touches the air.",
-    "The day leans toward winter.",
-    "The season reads clearly as winter.",
-    "A hard winter holds the landscape.",
-    "Deep winter locks the entire scene in cold.",
-  ]),
-  tag("wind", "Adds moving air across the scene.", [
-    "The air barely stirs.",
-    "A light wind moves loose fabric.",
-    "Wind travels through the frame.",
-    "Strong wind drives the scene.",
-    "Violent wind tears across everything in view.",
-  ]),
-  tag("fog", "Adds haze and muted distance.", [
-    "A faint haze barely touches the distance.",
-    "A light fog softens the far edges.",
-    "Fog hangs in the scene.",
-    "Dense fog closes in around the subject.",
-    "The frame is filled with very heavy fog.",
-  ]),
-  tag("autumn", "Turns the scene toward autumn.", [
-    "A hint of autumn color appears.",
-    "The day leans into early autumn.",
-    "Autumn settles over the landscape.",
-    "Rich autumn color fills the frame.",
-    "Late autumn saturates every surface.",
-  ]),
-  tag("rain", "Adds rain and wet surfaces.", [
-    "A few drops mark the air.",
-    "Light rain dampens the scene.",
-    "Rain falls through the frame.",
-    "Heavy rain soaks the landscape.",
-    "A downpour overwhelms the shot.",
-  ]),
-  tag("leaves", "Uses foliage as scene texture.", [
-    "A few leaves rest in the foreground.",
-    "Leaves gather at the edges.",
-    "Fallen leaves cover the ground.",
-    "Falling leaves fill the air.",
-    "A storm of falling leaves surrounds the subject.",
-  ]),
-  tag("sunset", "Uses a low warm sun and long shadows.", [
-    "A faint warm glow touches the horizon.",
-    "Soft sunset light warms the edges.",
-    "Sunset light stretches across the scene.",
-    "A vivid sunset dominates the sky.",
-    "A blazing sunset floods the entire frame.",
-  ]),
-  tag("storm", "Adds a heavy sky and unsettled weather.", [
-    "The sky darkens only slightly.",
-    "Unsettled weather gathers at the horizon.",
-    "Bad weather moves through the scene.",
-    "A strong storm closes in.",
-    "A violent storm overwhelms the frame.",
-  ]),
-  mk("night", "Dark hours and sparse light."),
-  mk("dawn", "First light and long cold shadows."),
-  mk("spring", "Meltwater and fresh green."),
-  mk("summer", "Bright light and saturated color."),
-  mk("forest", "Trees, needles, and depth of woods."),
-  mk("sea", "A water horizon and salt air."),
-  mk("mountains", "Ridges and a high horizon."),
-  mk("city", "Streets, facades, and urban rhythm."),
-  mk("street", "Sidewalk, signs, and passersby."),
-  mk("fire", "Warm living light of flame."),
-  mk("ice", "A shining crust and cold gleam."),
-  mk("moon", "Cold night light."),
-  mk("stars", "Clear sky and point light."),
-  mk("clouds", "Soft sky and changing light."),
-  mk("river", "Current and reflections on water."),
-  mk("field", "Open space and a low horizon."),
-  mk("desert", "Sand, heat, and an empty horizon."),
-  mk("twilight", "The blue hour between day and night."),
-  mk("noon", "High sun and short shadows."),
-  mk("morning", "Fresh light at the start of day."),
-  mk("evening", "Soft light at the end of day."),
-  mk("silence", "Little motion and a calm rhythm."),
-  mk("crowd", "Many people and a lively background."),
-  mk("speed", "Fast motion of camera or subject."),
-  mk("macro", "A large detail and shallow depth."),
-  mk("portrait", "A person as the main subject."),
-  mk("landscape", "Space matters more than the figure."),
-  mk("neon", "Colored artificial light."),
-  mk("pastel", "A soft muted palette."),
-  mk("contrast", "A sharp split of light and shadow."),
-  mk("smoke", "Translucent clouds in the air."),
-  mk("steam", "Warm vapor over a surface."),
-  mk("dust", "Particles hanging in light beams."),
-  mk("flowers", "Color and living detail."),
-  mk("grass", "Low green in the foreground."),
-  mk("sand", "Loose earth texture."),
-  mk("stones", "A hard uneven surface."),
-  mk("glass", "Reflections and transparent planes."),
-  mk("metal", "Cold shine and hard highlights."),
-  mk("wood", "Warm wood texture."),
-  mk("water", "Highlights and a moving surface."),
-  mk("wave", "Rhythm of water and shore motion."),
-  mk("birds", "Living motion in the sky."),
-  mk("horse", "An animal as the scene direction."),
-  mk("car", "Vehicle and road."),
-  mk("train", "Rails and long motion."),
-  mk("bridge", "A crossing over space."),
-  mk("castle", "Stone, towers, and an old silhouette."),
-  mk("market", "Stalls, color, and noise."),
-  mk("cafe", "Tables and a warm interior."),
-  mk("window", "A frame of light and a view out."),
-  mk("door", "A threshold between places."),
-  mk("stairs", "Steps and vertical rhythm."),
-  mk("roof", "Height and the city from above."),
-  mk("balcony", "The edge of a house and a view out."),
-  mk("beach", "Sand by the water."),
-  mk("island", "Land surrounded by water."),
-  mk("waterfall", "Falling water and spray."),
-  mk("cave", "Stone and low light."),
-  mk("path", "A narrow way through space."),
-  mk("frost", "Rime, cold, and sharp air."),
-  mk("rime", "A white crust on surfaces."),
-  mk("blizzard", "Snow and wind together."),
-  mk("heat", "Haze and heavy light."),
-  mk("light", "A clear source of illumination."),
-  mk("shadow", "Dark planes and depth."),
-  mk("highlight", "A short bright glint."),
-  mk("silhouette", "A figure against the light."),
-  mk("motion", "Camera or subject does not stay still."),
-  mk("calm", "Slow rhythm and steadiness."),
-  mk("close", "The subject fills almost the whole frame."),
-  mk("wide", "Lots of space around the subject."),
-  mk("above", "A view from height."),
-  mk("side", "A side angle."),
-  mk("mist", "Thin moisture softening the air."),
-  mk("drizzle", "Fine rain and damp surfaces."),
-  mk("thunder", "A storm voice over the scene."),
-  mk("hail", "Hard ice falling through the air."),
-  mk("meadow", "Open grass and wild growth."),
-  mk("harbor", "Boats, water, and a working shore."),
-  mk("alley", "A narrow passage between walls."),
-  mk("lantern", "A small warm pool of light."),
-  mk("candle", "A close, flickering flame."),
-  mk("ruins", "Broken stone and abandoned structure."),
-  mk("garden", "Cultivated plants and quiet paths."),
-  mk("orchard", "Fruit trees in ordered rows."),
-  mk("cliff", "A sheer drop and open air."),
-  mk("canyon", "Deep rock walls and a winding floor."),
-  mk("valley", "Low land held between slopes."),
-  mk("embers", "Glowing remains of a fire."),
-  mk("ash", "Fine gray residue in the air."),
-  mk("silk", "Soft cloth with a quiet sheen."),
-  mk("velvet", "Deep fabric with heavy light."),
-  mk("mirror", "A reflective surface and doubled space."),
-  mk("overcast", "A flat gray sky with even light."),
-  mk("thunderhead", "A towering storm cloud."),
-  mk("puddle", "Standing water and reflections."),
-  mk("mud", "Wet earth and heavy tracks."),
-  mk("pine", "Dark needles and forest scent."),
-  mk("birch", "Pale bark and light leaves."),
-  mk("cabin", "A small wooden shelter."),
-  mk("lighthouse", "A coastal tower and guiding light."),
-  mk("ferry", "A boat crossing open water."),
-  mk("bicycle", "A light vehicle and street motion."),
-  mk("umbrella", "Shelter against rain."),
-  mk("scarf", "Cloth moving in cold air."),
-  mk("boots", "Footsteps on wet or snowy ground."),
-  mk("horizon", "The far line where land meets sky."),
-];
-
-const CATEGORIES = [
-  { name: "All", words: null },
-  {
-    name: "Weather",
-    words: ["sun", "snow", "wind", "fog", "rain", "storm", "clouds", "mist", "drizzle", "thunder", "hail", "frost", "rime", "blizzard", "heat", "overcast", "thunderhead", "ice"],
-  },
-  { name: "Seasons", words: ["winter", "autumn", "spring", "summer", "leaves"] },
-  { name: "Time", words: ["sunset", "night", "dawn", "twilight", "noon", "morning", "evening"] },
-  {
-    name: "Nature",
-    words: ["forest", "sea", "mountains", "river", "field", "desert", "flowers", "grass", "sand", "stones", "water", "wave", "birds", "horse", "beach", "island", "waterfall", "cave", "path", "meadow", "garden", "orchard", "cliff", "canyon", "valley", "pine", "birch", "horizon"],
-  },
-  {
-    name: "Places",
-    words: ["city", "street", "car", "train", "bridge", "castle", "market", "cafe", "window", "door", "stairs", "roof", "balcony", "alley", "ruins", "cabin", "harbor", "lighthouse", "ferry", "bicycle", "crowd"],
-  },
-  {
-    name: "Light",
-    words: ["fire", "moon", "stars", "neon", "light", "shadow", "highlight", "silhouette", "lantern", "candle", "embers", "ash", "contrast", "pastel", "smoke", "steam", "dust"],
-  },
-  {
-    name: "Camera",
-    words: ["silence", "speed", "macro", "portrait", "landscape", "glass", "metal", "wood", "motion", "calm", "close", "wide", "above", "side"],
-  },
-  { name: "Objects", words: ["silk", "velvet", "mirror", "umbrella", "scarf", "boots", "mud", "puddle"] },
-];
+import { CATEGORIES, TAGS } from "./knowledge.js";
 
 const RELATED = {
   autumn: ["sunset", "storm", "leaves", "wind", "rain"],
@@ -228,24 +21,6 @@ const RELATED = {
 
 const FEATURED = new Set(["sun", "snow", "winter", "autumn", "fog"]);
 const FAVORITES_KEY = "prompt-cloud-favorites";
-
-function tag(word, explain, sentences) {
-  return { word, explain, sentences };
-}
-
-function mk(word, explain) {
-  return {
-    word,
-    explain,
-    sentences: [
-      `There is only a faint suggestion of ${word}.`,
-      `A light presence of ${word} stays in the background.`,
-      `${capitalize(word)} is clearly present in the scene.`,
-      `${capitalize(word)} strongly shapes the shot.`,
-      `The shot is dominated by intense ${word}.`,
-    ],
-  };
-}
 
 const MODE_OPEN = {
   video: "Create a cinematic video.",
@@ -578,6 +353,7 @@ function renderCategories() {
     button.type = "button";
     button.className = "category-btn" + (state.category === category.name ? " is-active" : "");
     button.dataset.category = category.name;
+    button.dataset.count = String(category.words ? category.words.length : TAGS.length);
     button.textContent = category.name;
     button.setAttribute("aria-pressed", state.category === category.name ? "true" : "false");
     button.addEventListener("click", () => setCategory(category.name));
@@ -598,7 +374,17 @@ function isRelatedVisible(word) {
 }
 
 function relatedWords(word) {
-  return (RELATED[word] || []).filter((item) => tagByWord.has(item));
+  if (RELATED[word]) return RELATED[word].filter((item) => tagByWord.has(item));
+  const item = tagByWord.get(word);
+  const category = CATEGORIES.find((entry) => entry.name === item?.category);
+  if (!category?.words) return [];
+  const index = category.words.indexOf(word);
+  if (index < 0) return [];
+  const related = [];
+  for (let offset = 1; related.length < 5 && offset < category.words.length; offset += 1) {
+    related.push(category.words[(index + offset) % category.words.length]);
+  }
+  return related.filter((entry) => tagByWord.has(entry));
 }
 
 function sentenceFor(stage) {
