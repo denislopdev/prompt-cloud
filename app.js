@@ -182,6 +182,33 @@ const TAGS = [
   mk("horizon", "The far line where land meets sky."),
 ];
 
+const CATEGORIES = [
+  { name: "All", words: null },
+  {
+    name: "Weather",
+    words: ["sun", "snow", "wind", "fog", "rain", "storm", "clouds", "mist", "drizzle", "thunder", "hail", "frost", "rime", "blizzard", "heat", "overcast", "thunderhead", "ice"],
+  },
+  { name: "Seasons", words: ["winter", "autumn", "spring", "summer", "leaves"] },
+  { name: "Time", words: ["sunset", "night", "dawn", "twilight", "noon", "morning", "evening"] },
+  {
+    name: "Nature",
+    words: ["forest", "sea", "mountains", "river", "field", "desert", "flowers", "grass", "sand", "stones", "water", "wave", "birds", "horse", "beach", "island", "waterfall", "cave", "path", "meadow", "garden", "orchard", "cliff", "canyon", "valley", "pine", "birch", "horizon"],
+  },
+  {
+    name: "Places",
+    words: ["city", "street", "car", "train", "bridge", "castle", "market", "cafe", "window", "door", "stairs", "roof", "balcony", "alley", "ruins", "cabin", "harbor", "lighthouse", "ferry", "bicycle", "crowd"],
+  },
+  {
+    name: "Light",
+    words: ["fire", "moon", "stars", "neon", "light", "shadow", "highlight", "silhouette", "lantern", "candle", "embers", "ash", "contrast", "pastel", "smoke", "steam", "dust"],
+  },
+  {
+    name: "Camera",
+    words: ["silence", "speed", "macro", "portrait", "landscape", "glass", "metal", "wood", "motion", "calm", "close", "wide", "above", "side"],
+  },
+  { name: "Objects", words: ["silk", "velvet", "mirror", "umbrella", "scarf", "boots", "mud", "puddle"] },
+];
+
 const RELATED = {
   autumn: ["sunset", "storm", "leaves", "wind", "rain"],
   winter: ["snow", "frost", "wind", "ice", "silence"],
@@ -232,6 +259,7 @@ const state = {
   favorites: loadFavorites(),
   clusterWord: null,
   favoritesOpen: false,
+  category: "All",
 };
 
 const cloudEl = document.getElementById("cloud");
@@ -244,6 +272,7 @@ const favoritesToggle = document.getElementById("favorites-toggle");
 const favoritesPanel = document.getElementById("favorites-panel");
 const favoritesList = document.getElementById("favorites-list");
 const favoritesEmpty = document.getElementById("favorites-empty");
+const categoriesEl = document.getElementById("categories");
 
 const tagByWord = new Map(TAGS.map((item) => [item.word, item]));
 const sprites = [];
@@ -320,6 +349,7 @@ function initCloud() {
     });
   });
 
+  renderCategories();
   layoutSphere();
 
   renderer = new CSS3DRenderer();
@@ -423,7 +453,7 @@ function selectTag(word) {
   state.stages.push({ word, connected: true, strength: 2 });
   state.clusterWord = word;
   syncTagMarks();
-  updateClusterTargets();
+  layoutSphere();
   renderPanel();
   const item = sprites.find((sprite) => sprite.tag.word === word);
   if (item) {
@@ -438,7 +468,7 @@ function removeTag(word) {
     state.clusterWord = state.stages.length ? state.stages[state.stages.length - 1].word : null;
   }
   syncTagMarks();
-  updateClusterTargets();
+  layoutSphere();
   renderPanel();
 }
 
@@ -527,6 +557,39 @@ function renderFavorites() {
     item.appendChild(button);
     favoritesList.appendChild(item);
   });
+}
+
+function categoryWords(name) {
+  const category = CATEGORIES.find((item) => item.name === name);
+  return category ? category.words : null;
+}
+
+function isCloudTag(word) {
+  const words = categoryWords(state.category);
+  if (!words || words.includes(word)) return true;
+  if (state.stages.some((stage) => stage.word === word)) return true;
+  return Boolean(state.clusterWord && relatedWords(state.clusterWord).includes(word));
+}
+
+function renderCategories() {
+  categoriesEl.innerHTML = "";
+  CATEGORIES.forEach((category) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "category-btn" + (state.category === category.name ? " is-active" : "");
+    button.dataset.category = category.name;
+    button.textContent = category.name;
+    button.setAttribute("aria-pressed", state.category === category.name ? "true" : "false");
+    button.addEventListener("click", () => setCategory(category.name));
+    categoriesEl.appendChild(button);
+  });
+}
+
+function setCategory(name) {
+  if (!CATEGORIES.some((category) => category.name === name)) return;
+  state.category = name;
+  renderCategories();
+  layoutSphere();
 }
 
 function isRelatedVisible(word) {
@@ -685,11 +748,13 @@ function bindUi() {
 }
 
 function layoutSphere() {
-  sphereRadius = Math.min(width, height) * 0.33;
-  camera.position.z = sphereRadius * 3.7;
+  const active = sprites.filter((item) => isCloudTag(item.tag.word));
+  const spread = active.length > 48 ? 1 : 0.84;
+  sphereRadius = Math.min(width, height) * 0.42 * spread;
+  camera.position.z = sphereRadius * 3.9;
   camera.updateProjectionMatrix();
 
-  const n = sprites.length;
+  const n = Math.max(1, active.length);
   const golden = Math.PI * (3 - Math.sqrt(5));
   const slots = [];
   for (let i = 0; i < n; i++) {
@@ -699,17 +764,24 @@ function layoutSphere() {
     slots.push(new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r));
   }
 
-  const assigned = assignSlots(slots);
-  sprites.forEach((item, i) => {
-    item.home.copy(assigned[i]).multiplyScalar(sphereRadius);
+  const assigned = assignSlots(slots, active);
+  sprites.forEach((item) => {
+    if (!isCloudTag(item.tag.word)) {
+      item.sprite.visible = false;
+      return;
+    }
+    item.sprite.visible = true;
+    item.home.copy(assigned.get(item.tag.word)).multiplyScalar(sphereRadius);
     item.sprite.position.copy(item.home);
     item.target.copy(item.home);
   });
   updateClusterTargets();
 }
 
-function assignSlots(slots) {
-  const featured = ["sun", "snow", "winter", "autumn", "fog"];
+function assignSlots(slots, active) {
+  const featured = ["sun", "snow", "winter", "autumn", "fog"].filter((word) =>
+    active.some((item) => item.tag.word === word),
+  );
   const rot = new THREE.Euler(spin.x, spin.y, 0, "XYZ");
   const ranked = slots
     .map((slot, index) => {
@@ -748,12 +820,12 @@ function assignSlots(slots) {
     if (chosen[i]) byWord.set(word, chosen[i].slot);
   });
   let cursor = 0;
-  sprites.forEach((item) => {
+  active.forEach((item) => {
     if (byWord.has(item.tag.word)) return;
     byWord.set(item.tag.word, remaining[cursor].slot);
     cursor += 1;
   });
-  return sprites.map((item) => byWord.get(item.tag.word));
+  return byWord;
 }
 
 function updateClusterTargets() {
@@ -842,18 +914,20 @@ function animate() {
 
   const selected = new Set(state.stages.map((stage) => stage.word));
   const related = new Set(state.clusterWord ? relatedWords(state.clusterWord) : []);
+  const frontCut = sprites.filter((entry) => isCloudTag(entry.tag.word)).length > 48 ? 0.02 : -0.22;
   sprites.forEach(({ tag: item, sprite, label, el }) => {
     sprite.getWorldPosition(_world);
     const near = clamp((_world.z + sphereRadius) / (sphereRadius * 2), 0, 1);
     const isSelected = selected.has(item.word);
     const isRelated = related.has(item.word);
-    const onFront = _world.z > sphereRadius * 0.02;
-    const scale = 0.86 + near * 0.28;
+    const inCategory = isCloudTag(item.word);
+    const onFront = _world.z > sphereRadius * frontCut;
+    const scale = 0.78 + near * 0.2;
     const opacity = isSelected || isRelated ? Math.max(0.88, 0.35 + near * 0.65) : 0.22 + near * 0.78;
     label.style.transform = `scale(${scale.toFixed(3)})`;
     label.style.opacity = opacity.toFixed(3);
     el.style.zIndex = String(Math.round((isSelected ? 3000 : isRelated ? 2000 : FEATURED.has(item.word) ? 1500 : 0) + near * 1000));
-    const keep = onFront || isSelected || isRelated || FEATURED.has(item.word);
+    const keep = inCategory && (onFront || isSelected || isRelated || FEATURED.has(item.word));
     el.dataset.front = keep ? "1" : "0";
     el.style.visibility = keep ? "visible" : "hidden";
     el.style.pointerEvents = keep ? "auto" : "none";
@@ -907,7 +981,7 @@ function resolveLabelCollisions(selected, related) {
 
   const kept = [];
   visible.forEach((item) => {
-    const padded = inflate(item.rect, 6);
+    const padded = inflate(item.rect, 2);
     const hits = kept.some((other) => overlaps(padded, other));
     if (hits && !item.selected && !item.related && !item.featured) {
       item.el.style.visibility = "hidden";
