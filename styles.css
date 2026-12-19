@@ -118,7 +118,8 @@ h1 {
   font-weight: 600;
 }
 
-.mode-btn.is-active {
+.mode-btn.is-active,
+.ghost-btn.is-active {
   background: rgba(126, 231, 255, 0.16);
   color: var(--cyan);
 }
@@ -180,7 +181,62 @@ h1 {
 
 .panel-head h2 {
   font-size: 1.05rem;
+  margin-bottom: 0;
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 8px;
+}
+
+.favorites-panel {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.favorites-panel h3 {
+  font-size: 0.92rem;
+  margin-bottom: 8px;
+}
+
+.favorites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.favorites-list:empty {
+  display: none;
+}
+
+.favorite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.favorite-chip .favorite-mark {
+  color: #ff8fb3;
+}
+
+#favorites-empty {
+  margin: 0;
+  flex: none;
 }
 
 .stages {
@@ -390,21 +446,18 @@ h1 {
   text-decoration: line-through;
 }
 
-.tag-heart {
-  display: inline-block;
-  margin-left: 3px;
-  padding: 0;
+.stage-heart {
   border: 0;
   background: transparent;
-  color: rgba(215, 246, 255, 0.7);
-  font-size: 13px;
+  color: rgba(232, 244, 248, 0.72);
+  font-size: 1rem;
   line-height: 1;
+  padding: 2px 4px;
   cursor: pointer;
-  vertical-align: middle;
 }
 
-.tag.is-favorite .tag-heart,
-.tag-heart:hover {
+.stage-heart:hover,
+.stage-heart[aria-pressed="true"] {
   color: #ff8fb3;
 }
 

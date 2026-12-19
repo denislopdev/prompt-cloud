@@ -231,6 +231,7 @@ const state = {
   stages: [],
   favorites: loadFavorites(),
   clusterWord: null,
+  favoritesOpen: false,
 };
 
 const cloudEl = document.getElementById("cloud");
@@ -239,6 +240,10 @@ const emptyEl = document.getElementById("stages-empty");
 const promptEl = document.getElementById("prompt");
 const copyBtn = document.getElementById("copy-prompt");
 const leadEl = document.getElementById("panel-lead");
+const favoritesToggle = document.getElementById("favorites-toggle");
+const favoritesPanel = document.getElementById("favorites-panel");
+const favoritesList = document.getElementById("favorites-list");
+const favoritesEmpty = document.getElementById("favorites-empty");
 
 const tagByWord = new Map(TAGS.map((item) => [item.word, item]));
 const sprites = [];
@@ -261,7 +266,6 @@ const pointer = {
   lastT: 0,
   dragging: false,
   targetWord: null,
-  heartWord: null,
 };
 
 const spin = {
@@ -302,15 +306,7 @@ function initCloud() {
     label.className = "tag-label";
     label.textContent = item.word;
 
-    const heart = document.createElement("button");
-    heart.type = "button";
-    heart.className = "tag-heart";
-    heart.dataset.heart = item.word;
-    heart.setAttribute("aria-label", `Favorite ${item.word}`);
-    heart.textContent = "♡";
-
     el.appendChild(label);
-    el.appendChild(heart);
 
     const sprite = new CSS3DSprite(el);
     group.add(sprite);
@@ -319,14 +315,12 @@ function initCloud() {
       sprite,
       el,
       label,
-      heart,
       home: new THREE.Vector3(),
       target: new THREE.Vector3(),
     });
   });
 
   layoutSphere();
-  syncFavoriteMarks();
 
   renderer = new CSS3DRenderer();
   renderer.setSize(width, height);
@@ -359,8 +353,7 @@ function onPointerDown(event) {
   pointer.lastY = event.clientY;
   pointer.lastT = performance.now();
   pointer.dragging = false;
-  pointer.heartWord = heartFromEvent(event);
-  pointer.targetWord = pointer.heartWord ? null : wordFromEvent(event);
+  pointer.targetWord = wordFromEvent(event);
   focusTween = null;
   spin.vx = 0;
   spin.vy = 0;
@@ -399,11 +392,9 @@ function onPointerUp(event) {
   if (pointer.id !== event.pointerId) return;
   const wasDrag = pointer.dragging;
   const word = pointer.targetWord;
-  const heartWord = pointer.heartWord;
   pointer.id = null;
   pointer.dragging = false;
   pointer.targetWord = null;
-  pointer.heartWord = null;
   cloudEl.classList.remove("is-dragging");
   try {
     cloudEl.releasePointerCapture(event.pointerId);
@@ -419,21 +410,12 @@ function onPointerUp(event) {
 
   spin.vx = 0;
   spin.vy = 0;
-  if (heartWord) {
-    toggleFavorite(heartWord);
-    return;
-  }
   if (word) selectTag(word);
 }
 
 function wordFromEvent(event) {
   const node = event.target instanceof Element ? event.target.closest(".tag") : null;
   return node ? node.dataset.word : null;
-}
-
-function heartFromEvent(event) {
-  const node = event.target instanceof Element ? event.target.closest(".tag-heart") : null;
-  return node ? node.dataset.heart : null;
 }
 
 function selectTag(word) {
@@ -497,10 +479,11 @@ function reorderStage(fromWord, toWord) {
 }
 
 function toggleFavorite(word) {
+  if (!state.stages.some((stage) => stage.word === word)) return;
   if (state.favorites.has(word)) state.favorites.delete(word);
   else state.favorites.add(word);
   saveFavorites();
-  syncFavoriteMarks();
+  renderPanel();
 }
 
 function loadFavorites() {
@@ -526,12 +509,23 @@ function syncTagMarks() {
   });
 }
 
-function syncFavoriteMarks() {
-  sprites.forEach(({ tag: item, el, heart }) => {
-    const on = state.favorites.has(item.word);
-    el.classList.toggle("is-favorite", on);
-    heart.textContent = on ? "♥" : "♡";
-    heart.setAttribute("aria-pressed", on ? "true" : "false");
+function renderFavorites() {
+  favoritesPanel.hidden = !state.favoritesOpen;
+  favoritesToggle.setAttribute("aria-expanded", state.favoritesOpen ? "true" : "false");
+  favoritesToggle.classList.toggle("is-active", state.favoritesOpen);
+  favoritesList.innerHTML = "";
+  const words = [...state.favorites].filter((word) => tagByWord.has(word)).sort();
+  favoritesEmpty.hidden = words.length > 0;
+  words.forEach((word) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "favorite-chip";
+    button.dataset.word = word;
+    button.innerHTML = `<span class="favorite-mark" aria-hidden="true">♥</span><span>${escapeHtml(word)}</span>`;
+    button.addEventListener("click", () => selectTag(word));
+    item.appendChild(button);
+    favoritesList.appendChild(item);
   });
 }
 
@@ -583,6 +577,7 @@ function renderPanel() {
       <div class="stage-top">
         <span class="stage-index">${index + 1}</span>
         <span class="stage-word">${escapeHtml(stage.word)}</span>
+        <button type="button" class="stage-heart" data-act="favorite" aria-label="Favorite ${escapeHtml(stage.word)}" aria-pressed="${state.favorites.has(stage.word) ? "true" : "false"}">${state.favorites.has(stage.word) ? "♥" : "♡"}</button>
         <div class="strength" data-strength>
           <button type="button" class="strength-btn" data-act="weaker" aria-label="Decrease strength">−</button>
           <input class="strength-slider" type="range" min="0" max="4" step="1" value="${stage.strength}" aria-label="Strength for ${escapeHtml(stage.word)}" />
@@ -635,11 +630,15 @@ function renderPanel() {
     row.querySelector('[data-act="down"]').addEventListener("click", () => moveStage(stage.word, 1));
     row.querySelector('[data-act="disconnect"]').addEventListener("click", () => toggleConnect(stage.word));
     row.querySelector('[data-act="remove"]').addEventListener("click", () => removeTag(stage.word));
+    const heart = row.querySelector('[data-act="favorite"]');
+    heart.addEventListener("pointerdown", (event) => event.stopPropagation());
+    heart.addEventListener("click", () => toggleFavorite(stage.word));
 
     stagesEl.appendChild(row);
   });
 
   refreshPrompt();
+  renderFavorites();
 
   leadEl.textContent =
     state.mode === "video"
@@ -660,6 +659,11 @@ function bindUi() {
       });
       renderPanel();
     });
+  });
+
+  favoritesToggle.addEventListener("click", () => {
+    state.favoritesOpen = !state.favoritesOpen;
+    renderFavorites();
   });
 
   copyBtn.addEventListener("click", async () => {

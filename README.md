@@ -1,6 +1,6 @@
 # Tag cloud
 
-This page builds a prompt from one-word directions. On the left is a 3D sphere of tags: drag to rotate, click a word to select it, and use the heart to favorite a tag. Favorites stay after reload. Selecting a tag brings related tags nearby. On the right, each selected tag becomes a stage with a strength slider, a short explanation, and a sentence. Stages can be disconnected, removed, and reordered. The full prompt is written as prose and rebuilds as strength changes. The default mode is video generation.
+This page builds a prompt from one-word directions. On the left is a 3D sphere of tags: drag to rotate and click a word to select it. Selecting a tag brings related tags nearby. On the right, each selected tag becomes a stage with a heart, a strength slider, a short explanation, and a sentence. The heart marks that selected tag as a favorite. The Favorites button lists every saved favorite, and favorites stay after reload. Stages can be disconnected, removed, and reordered. The full prompt is written as prose and rebuilds as strength changes. The default mode is video generation.
 
 ## How to open
 

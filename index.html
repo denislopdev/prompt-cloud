@@ -45,9 +45,18 @@
 
       <aside class="panel" aria-label="Prompt assembly">
         <div class="panel-head">
-          <h2>Prompt stages</h2>
+          <div class="panel-title-row">
+            <h2>Prompt stages</h2>
+            <button type="button" id="favorites-toggle" class="ghost-btn" aria-expanded="false" aria-controls="favorites-panel">Favorites</button>
+          </div>
           <p id="panel-lead">Click a tag on the left. Each selected tag becomes a stage with a strength slider and a sentence for the prompt.</p>
         </div>
+
+        <section id="favorites-panel" class="favorites-panel" hidden>
+          <h3>Favorite tags</h3>
+          <ul id="favorites-list" class="favorites-list"></ul>
+          <p id="favorites-empty" class="empty">No favorites yet. Select a tag, then press the heart beside it.</p>
+        </section>
 
         <ol id="stages" class="stages"></ol>
         <p id="stages-empty" class="empty">Nothing selected yet. Start with a tag on the sphere.</p>
