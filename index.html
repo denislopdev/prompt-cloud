@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>Tag cloud — prompt generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PromptSpace 3D</title>
+  <meta name="description" content="PromptSpace 3D builds English prompts from glass tag cards." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -23,56 +24,154 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <h1>Tag cloud</h1>
-          <p>One word, one prompt direction</p>
+          <h1 data-i18n="title">PromptSpace 3D</h1>
+          <p data-i18n="tagline">Glass cards, structured prompts</p>
         </div>
       </div>
-      <div class="mode-wrap">
-        <span class="mode-label" id="mode-label">Mode</span>
-        <div class="mode-control" role="radiogroup" aria-labelledby="mode-label">
-          <button type="button" class="mode-btn is-active" role="radio" aria-checked="true" data-mode="video">Video</button>
-          <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="image">Image</button>
-          <button type="button" class="mode-btn" role="radio" aria-checked="false" data-mode="text">Text</button>
-        </div>
+      <div class="top-controls">
+        <label>
+          <span data-i18n="language">Language</span>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="he">עברית</option>
+          </select>
+        </label>
+        <label>
+          <span data-i18n="theme">Theme</span>
+          <select id="theme">
+            <option value="cyan">Cyan</option>
+            <option value="amber">Amber</option>
+            <option value="violet">Violet</option>
+            <option value="emerald">Emerald</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
       </div>
     </header>
 
+    <section class="toolbar" aria-label="Prompt controls">
+      <label class="grow">
+        <span data-i18n="promptMode">Prompt mode</span>
+        <select id="prompt-mode">
+          <option value="text-to-image">Text to Image</option>
+          <option value="text-to-video">Text to Video</option>
+          <option value="image-to-video">Image to Video</option>
+          <option value="text-to-text">Text to Text</option>
+          <option value="image-editing">Image Editing</option>
+        </select>
+      </label>
+      <label class="grow idea-field">
+        <span data-i18n="idea">Describe your idea</span>
+        <input id="idea" type="text" maxlength="280" data-i18n-placeholder="ideaPlaceholder" placeholder="A quiet street after rain, one red umbrella" />
+      </label>
+      <label>
+        <span data-i18n="detail">Detail</span>
+        <select id="detail">
+          <option value="short">Short</option>
+          <option value="detailed" selected>Detailed</option>
+          <option value="professional">Professional</option>
+        </select>
+      </label>
+    </section>
+
     <main class="layout">
-      <section class="cloud-pane" aria-label="Three-dimensional tag cloud">
+      <section class="cloud-pane" id="stage" aria-label="Three-dimensional card space">
+        <div class="finder">
+          <label>
+            <span data-i18n="search">Search tags</span>
+            <input id="search" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search the library" />
+          </label>
+          <form id="custom-form" class="custom-form">
+            <input id="custom-tag" type="text" maxlength="40" data-i18n-placeholder="customPlaceholder" placeholder="New tag" />
+            <button type="submit" class="ghost-btn" data-i18n="addTag">Add custom tag</button>
+          </form>
+        </div>
         <nav id="categories" class="categories" aria-label="Tag categories"></nav>
         <div id="cloud" class="cloud" tabindex="0"></div>
-        <p class="hint">Choose a category, drag the sphere to rotate, and click a word to select it.</p>
+        <div class="view-bar" id="view-bar">
+          <div class="mode-control" id="visual-modes" role="radiogroup" aria-label="View">
+            <button type="button" class="mode-btn is-active" data-view="SPHERE">SPHERE</button>
+            <button type="button" class="mode-btn" data-view="HELIX">HELIX</button>
+            <button type="button" class="mode-btn" data-view="GRID">GRID</button>
+            <button type="button" class="mode-btn" data-view="WALL">WALL</button>
+            <button type="button" class="mode-btn" data-view="GALAXY">GALAXY</button>
+            <button type="button" class="mode-btn" data-view="MIND MAP">MIND MAP</button>
+          </div>
+          <div class="view-actions">
+            <button type="button" class="ghost-btn" id="auto-rotate" data-i18n="autoRotate">Auto rotate</button>
+            <button type="button" class="ghost-btn" id="reset-view" data-i18n="resetView">Reset view</button>
+            <button type="button" class="ghost-btn" id="fullscreen" data-i18n="fullscreen">Fullscreen</button>
+          </div>
+          <div class="pager">
+            <button type="button" class="ghost-btn" id="prev-page" data-i18n="prev">Previous</button>
+            <span id="page-label">1 / 1</span>
+            <button type="button" class="ghost-btn" id="next-page" data-i18n="next">Next</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="hint">Drag to rotate. Scroll or pinch to zoom. Click a card to select it.</p>
+        <div id="tooltip" class="tooltip" hidden></div>
       </section>
 
       <aside class="panel" aria-label="Prompt assembly">
-        <div class="panel-head">
-          <div class="panel-title-row">
-            <h2>Prompt stages</h2>
-            <button type="button" id="favorites-toggle" class="ghost-btn" aria-expanded="false" aria-controls="favorites-panel">Favorites</button>
-          </div>
-          <p id="panel-lead">Click a tag on the left. Each selected tag becomes a stage with a strength slider and a sentence for the prompt.</p>
+        <div class="action-row">
+          <button type="button" class="ghost-btn" id="surprise" data-i18n="surprise">Surprise me</button>
+          <button type="button" class="ghost-btn" id="undo" data-i18n="undo">Undo</button>
+          <button type="button" class="ghost-btn" id="redo" data-i18n="redo">Redo</button>
+          <button type="button" class="ghost-btn" id="favorites-toggle" data-i18n="favorites">Favorites</button>
+          <button type="button" class="ghost-btn" id="prompts-toggle" data-i18n="myPrompts">My prompts</button>
+          <button type="button" class="ghost-btn" id="history-toggle" data-i18n="history">History</button>
         </div>
 
-        <section id="favorites-panel" class="favorites-panel" hidden>
-          <h3>Favorite tags</h3>
-          <ul id="favorites-list" class="favorites-list"></ul>
-          <p id="favorites-empty" class="empty">No favorites yet. Select a tag, then press the heart beside it.</p>
-        </section>
+        <div class="preset-row" id="presets"></div>
 
-        <ol id="stages" class="stages"></ol>
-        <p id="stages-empty" class="empty">Nothing selected yet. Start with a tag on the sphere.</p>
+        <section id="favorites-panel" class="drawer" hidden></section>
+        <section id="prompts-panel" class="drawer" hidden></section>
+        <section id="history-panel" class="drawer" hidden></section>
 
-        <div class="prompt-block">
-          <div class="prompt-head">
-            <h3>Full prompt</h3>
-            <button type="button" id="copy-prompt" class="ghost-btn" disabled>Copy</button>
-          </div>
-          <p id="prompt" class="prompt" data-empty="true">The prompt appears after the first tag is selected.</p>
+        <h2 data-i18n="selected">Selected tags</h2>
+        <ol id="selected-list" class="selected-list"></ol>
+        <p id="selected-empty" class="empty" data-i18n="emptySelected">Select a card to start the prompt.</p>
+
+        <div id="recommendations" class="chips" hidden></div>
+        <p id="contradictions" class="warning" hidden></p>
+
+        <fieldset class="toggles" id="toggles">
+          <label><input type="checkbox" data-toggle="preserveSubject" /> <span data-i18n="preserveSubject">Preserve original subject</span></label>
+          <label><input type="checkbox" data-toggle="preserveFace" /> <span data-i18n="preserveFace">Preserve face</span></label>
+          <label><input type="checkbox" data-toggle="preserveClothing" /> <span data-i18n="preserveClothing">Preserve clothing</span></label>
+          <label><input type="checkbox" data-toggle="preserveLogo" /> <span data-i18n="preserveLogo">Preserve logo</span></label>
+          <label><input type="checkbox" data-toggle="noMorphing" /> <span data-i18n="noMorphing">No morphing</span></label>
+          <label><input type="checkbox" data-toggle="noFlickering" /> <span data-i18n="noFlickering">No flickering</span></label>
+          <label><input type="checkbox" data-toggle="noDistortion" /> <span data-i18n="noDistortion">No distortion</span></label>
+          <label><input type="checkbox" data-toggle="seamlessLoop" /> <span data-i18n="seamlessLoop">Seamless loop</span></label>
+        </fieldset>
+
+        <label class="prompt-block">
+          <span data-i18n="prompt">Prompt</span>
+          <textarea id="prompt" rows="7"></textarea>
+        </label>
+        <label class="prompt-block">
+          <span data-i18n="negative">Negative prompt</span>
+          <textarea id="negative" rows="3"></textarea>
+        </label>
+
+        <div class="action-row">
+          <button type="button" class="primary-btn" id="copy-prompt" data-i18n="copy">Copy prompt</button>
+          <button type="button" class="ghost-btn" id="copy-negative" data-i18n="copyNegative">Copy negative</button>
+          <button type="button" class="ghost-btn" id="share" data-i18n="share">Share link</button>
+          <button type="button" class="ghost-btn" id="save-prompt" data-i18n="savePrompt">Save prompt</button>
+          <button type="button" class="ghost-btn" id="export-txt" data-i18n="exportTxt">Export TXT</button>
+          <button type="button" class="ghost-btn" id="export-json" data-i18n="exportJson">Export JSON</button>
+          <label class="ghost-btn file-btn">
+            <span data-i18n="importJson">Import JSON</span>
+            <input id="import-json" type="file" accept="application/json" hidden />
+          </label>
         </div>
+        <p id="status" class="status" role="status"></p>
       </aside>
     </main>
   </div>
-
   <script type="module" src="./app.js"></script>
 </body>
 </html>

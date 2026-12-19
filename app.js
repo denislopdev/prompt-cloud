@@ -1,820 +1,649 @@
-import * as THREE from "three";
-import { CSS3DRenderer, CSS3DSprite } from "three/addons/renderers/CSS3DRenderer.js";
-import { CATEGORIES, TAGS } from "./knowledge.js";
+import { t, categoryLabel, modeLabel, LANGS } from "./js/i18n.js";
+import { loadJson, saveJson, loadFavorites, saveFavorites } from "./js/storage.js";
+import { buildLibrary, tagsForView, pageOf, recommendationsFor, contradictionsFor, categoriesForMode } from "./js/library.js";
+import { assembledPrompt, negativePrompt, PRESETS } from "./js/generator.js";
+import { createVisualization } from "./js/visualization.js";
 
-const RELATED = {
-  autumn: ["sunset", "storm", "leaves", "wind", "rain"],
-  winter: ["snow", "frost", "wind", "ice", "silence"],
-  sun: ["summer", "noon", "light", "heat"],
-  snow: ["winter", "frost", "wind", "blizzard"],
-  fog: ["mist", "dawn", "silence", "overcast"],
-  rain: ["drizzle", "puddle", "umbrella", "storm", "overcast"],
-  wind: ["leaves", "clouds", "motion", "scarf"],
-  night: ["moon", "stars", "neon", "silence"],
-  sea: ["wave", "beach", "horizon", "harbor"],
-  forest: ["pine", "path", "mist", "leaves"],
-  city: ["street", "neon", "crowd", "rain"],
-  storm: ["rain", "wind", "thunder", "clouds"],
-  sunset: ["autumn", "clouds", "silhouette", "evening"],
-  leaves: ["autumn", "wind", "forest", "rain"],
-};
-
-const FEATURED = new Set(["sun", "snow", "winter", "autumn", "fog"]);
-const FAVORITES_KEY = "prompt-cloud-favorites";
-
-const MODE_OPEN = {
-  video: "Create a cinematic video.",
-  image: "Create a polished still image.",
-  text: "Write a vivid descriptive passage.",
+const TOGGLES_BY_MODE = {
+  "text-to-image": ["preserveSubject", "noDistortion"],
+  "text-to-video": ["noMorphing", "noFlickering", "noDistortion", "seamlessLoop"],
+  "image-to-video": ["preserveSubject", "preserveFace", "preserveClothing", "preserveLogo", "noMorphing", "noFlickering", "noDistortion", "seamlessLoop"],
+  "text-to-text": [],
+  "image-editing": ["preserveSubject", "preserveFace", "preserveClothing", "preserveLogo", "noDistortion"],
 };
 
 const state = {
-  mode: "video",
-  stages: [],
-  favorites: loadFavorites(),
-  clusterWord: null,
-  favoritesOpen: false,
+  lang: loadJson("lang", "en"),
+  theme: loadJson("theme", "cyan"),
+  mode: "text-to-video",
+  idea: "",
+  detail: "detailed",
   category: "All",
+  query: "",
+  page: 0,
+  visual: "SPHERE",
+  selected: [],
+  toggles: {},
+  customTags: loadJson("customTags", []),
+  favorites: loadFavorites(),
+  prompts: loadJson("prompts", []),
+  history: loadJson("history", []),
+  promptDirty: false,
+  negativeDirty: false,
 };
 
-const cloudEl = document.getElementById("cloud");
-const stagesEl = document.getElementById("stages");
-const emptyEl = document.getElementById("stages-empty");
-const promptEl = document.getElementById("prompt");
-const copyBtn = document.getElementById("copy-prompt");
-const leadEl = document.getElementById("panel-lead");
-const favoritesToggle = document.getElementById("favorites-toggle");
-const favoritesPanel = document.getElementById("favorites-panel");
-const favoritesList = document.getElementById("favorites-list");
-const favoritesEmpty = document.getElementById("favorites-empty");
-const categoriesEl = document.getElementById("categories");
+if (!LANGS.includes(state.lang)) state.lang = "en";
 
-const tagByWord = new Map(TAGS.map((item) => [item.word, item]));
-const sprites = [];
+let library = buildLibrary(state.customTags);
+const undoStack = [];
+const redoStack = [];
 
-let camera;
-let scene;
-let renderer;
-let group;
-let width = 1;
-let height = 1;
-let sphereRadius = 280;
-let focusTween = null;
-
-const pointer = {
-  id: null,
-  startX: 0,
-  startY: 0,
-  lastX: 0,
-  lastY: 0,
-  lastT: 0,
-  dragging: false,
-  targetWord: null,
+const els = {
+  language: document.getElementById("language"),
+  theme: document.getElementById("theme"),
+  mode: document.getElementById("prompt-mode"),
+  idea: document.getElementById("idea"),
+  detail: document.getElementById("detail"),
+  search: document.getElementById("search"),
+  customForm: document.getElementById("custom-form"),
+  customTag: document.getElementById("custom-tag"),
+  categories: document.getElementById("categories"),
+  cloud: document.getElementById("cloud"),
+  pageLabel: document.getElementById("page-label"),
+  selected: document.getElementById("selected-list"),
+  empty: document.getElementById("selected-empty"),
+  recommendations: document.getElementById("recommendations"),
+  contradictions: document.getElementById("contradictions"),
+  prompt: document.getElementById("prompt"),
+  negative: document.getElementById("negative"),
+  status: document.getElementById("status"),
+  tooltip: document.getElementById("tooltip"),
+  presets: document.getElementById("presets"),
+  favoritesPanel: document.getElementById("favorites-panel"),
+  promptsPanel: document.getElementById("prompts-panel"),
+  historyPanel: document.getElementById("history-panel"),
+  stage: document.getElementById("stage"),
 };
 
-const spin = {
-  x: 0.08,
-  y: 0.18,
-  vx: 0,
-  vy: 0,
-};
+const viz = createVisualization(els.cloud, {
+  onSelect: (word) => toggleTag(word),
+  onHover: showTooltip,
+});
 
-const DRAG_THRESHOLD = 8;
-const _world = new THREE.Vector3();
-const _target = new THREE.Vector3();
-
-initCloud();
-bindUi();
-renderPanel();
-animate();
-
-function initCloud() {
-  const rect = cloudEl.getBoundingClientRect();
-  width = Math.max(1, rect.width);
-  height = Math.max(1, rect.height);
-
-  camera = new THREE.PerspectiveCamera(38, width / height, 1, 4000);
-
-  scene = new THREE.Scene();
-  group = new THREE.Group();
-  scene.add(group);
-
-  TAGS.forEach((item) => {
-    const el = document.createElement("div");
-    el.className = "tag";
-    el.dataset.word = item.word;
-    el.setAttribute("role", "button");
-    el.setAttribute("aria-label", item.word);
-
-    const label = document.createElement("span");
-    label.className = "tag-label";
-    label.textContent = item.word;
-
-    el.appendChild(label);
-
-    const sprite = new CSS3DSprite(el);
-    group.add(sprite);
-    sprites.push({
-      tag: item,
-      sprite,
-      el,
-      label,
-      home: new THREE.Vector3(),
-      target: new THREE.Vector3(),
-    });
+function snapshot() {
+  return JSON.stringify({
+    mode: state.mode,
+    idea: state.idea,
+    detail: state.detail,
+    selected: state.selected,
+    toggles: state.toggles,
+    prompt: els.prompt.value,
+    negative: els.negative.value,
   });
-
-  renderCategories();
-  layoutSphere();
-
-  renderer = new CSS3DRenderer();
-  renderer.setSize(width, height);
-  cloudEl.appendChild(renderer.domElement);
-
-  window.addEventListener("resize", onResize);
-  cloudEl.addEventListener("pointerdown", onPointerDown);
-  cloudEl.addEventListener("pointerdown", (event) => event.preventDefault());
-  window.addEventListener("pointermove", onPointerMove);
-  window.addEventListener("pointerup", onPointerUp);
-  window.addEventListener("pointercancel", onPointerUp);
 }
 
-function onResize() {
-  const rect = cloudEl.getBoundingClientRect();
-  width = Math.max(1, rect.width);
-  height = Math.max(1, rect.height);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
-  renderer.setSize(width, height);
-  layoutSphere();
+function remember() {
+  undoStack.push(snapshot());
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack.length = 0;
 }
 
-function onPointerDown(event) {
-  if (event.button !== undefined && event.button !== 0) return;
-  pointer.id = event.pointerId;
-  pointer.startX = event.clientX;
-  pointer.startY = event.clientY;
-  pointer.lastX = event.clientX;
-  pointer.lastY = event.clientY;
-  pointer.lastT = performance.now();
-  pointer.dragging = false;
-  pointer.targetWord = wordFromEvent(event);
-  focusTween = null;
-  spin.vx = 0;
-  spin.vy = 0;
-  cloudEl.classList.add("is-dragging");
-  try {
-    cloudEl.setPointerCapture(event.pointerId);
-  } catch {
-    /* capture is optional */
-  }
+function restoreSnapshot(raw) {
+  const data = JSON.parse(raw);
+  state.mode = data.mode;
+  state.idea = data.idea;
+  state.detail = data.detail;
+  state.selected = data.selected;
+  state.toggles = data.toggles || {};
+  state.promptDirty = true;
+  state.negativeDirty = true;
+  syncControls();
+  render();
+  els.prompt.value = data.prompt || "";
+  els.negative.value = data.negative || "";
 }
 
-function onPointerMove(event) {
-  if (pointer.id !== event.pointerId) return;
-  const dx = event.clientX - pointer.startX;
-  const dy = event.clientY - pointer.startY;
-  if (!pointer.dragging && Math.hypot(dx, dy) >= DRAG_THRESHOLD) {
-    pointer.dragging = true;
-  }
-  if (!pointer.dragging) return;
-
-  const now = performance.now();
-  const dt = Math.max(8, now - pointer.lastT);
-  const mx = event.clientX - pointer.lastX;
-  const my = event.clientY - pointer.lastY;
-  spin.y += mx * 0.005;
-  spin.x += my * 0.005;
-  spin.x = clamp(spin.x, -1.15, 1.15);
-  spin.vy = (mx * 0.005) / (dt / 16);
-  spin.vx = (my * 0.005) / (dt / 16);
-  pointer.lastX = event.clientX;
-  pointer.lastY = event.clientY;
-  pointer.lastT = now;
+function pageSize() {
+  return window.innerWidth < 760 ? 8 : 12;
 }
 
-function onPointerUp(event) {
-  if (pointer.id !== event.pointerId) return;
-  const wasDrag = pointer.dragging;
-  const word = pointer.targetWord;
-  pointer.id = null;
-  pointer.dragging = false;
-  pointer.targetWord = null;
-  cloudEl.classList.remove("is-dragging");
-  try {
-    cloudEl.releasePointerCapture(event.pointerId);
-  } catch {
-    /* already released */
-  }
+function selectedWords() {
+  return state.selected.map((item) => item.word);
+}
 
-  if (wasDrag) {
-    spin.vx = clamp(spin.vx, -0.08, 0.08);
-    spin.vy = clamp(spin.vy, -0.08, 0.08);
+function visiblePage() {
+  const items = tagsForView(library, { category: state.category, query: state.query });
+  return pageOf(items, state.page, pageSize());
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "he" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = t(state.lang, node.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.placeholder = t(state.lang, node.dataset.i18nPlaceholder);
+  });
+  [...els.mode.options].forEach((option) => {
+    option.textContent = modeLabel(state.lang, option.value);
+  });
+  document.title = "PromptSpace 3D";
+}
+
+function applyTheme() {
+  document.body.dataset.theme = state.theme;
+}
+
+function syncControls() {
+  els.language.value = state.lang;
+  els.theme.value = state.theme;
+  els.mode.value = state.mode;
+  els.idea.value = state.idea;
+  els.detail.value = state.detail;
+  document.querySelectorAll("[data-toggle]").forEach((input) => {
+    const key = input.dataset.toggle;
+    input.checked = Boolean(state.toggles[key]);
+    const allowed = TOGGLES_BY_MODE[state.mode] || [];
+    input.closest("label").hidden = !allowed.includes(key);
+  });
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.view === state.visual);
+  });
+}
+
+function setStatus(key) {
+  els.status.textContent = t(state.lang, key);
+}
+
+function showTooltip(tag, event) {
+  if (!tag) {
+    els.tooltip.hidden = true;
     return;
   }
-
-  spin.vx = 0;
-  spin.vy = 0;
-  if (word) selectTag(word);
+  els.tooltip.hidden = false;
+  els.tooltip.innerHTML = `<strong></strong><span class="tip-meaning"></span><span class="tip-example"></span>`;
+  els.tooltip.querySelector("strong").textContent = tag.label;
+  els.tooltip.querySelector(".tip-meaning").textContent = `${t(state.lang, "meaning")}: ${tag.meaning}`;
+  els.tooltip.querySelector(".tip-example").textContent = `${t(state.lang, "example")}: ${tag.example}`;
+  const pane = els.stage.getBoundingClientRect();
+  const x = Math.min(pane.width - 240, Math.max(12, (event?.clientX || pane.left + 24) - pane.left + 12));
+  const y = Math.min(pane.height - 120, Math.max(12, (event?.clientY || pane.top + 24) - pane.top + 12));
+  els.tooltip.style.left = `${x}px`;
+  els.tooltip.style.top = `${y}px`;
 }
 
-function wordFromEvent(event) {
-  const node = event.target instanceof Element ? event.target.closest(".tag") : null;
-  return node ? node.dataset.word : null;
-}
-
-function selectTag(word) {
-  if (state.stages.some((stage) => stage.word === word)) return;
-  state.stages.push({ word, connected: true, strength: 2 });
-  state.clusterWord = word;
-  syncTagMarks();
-  layoutSphere();
-  renderPanel();
-  const item = sprites.find((sprite) => sprite.tag.word === word);
-  if (item) {
-    item.sprite.getWorldPosition(_world);
-    if (_world.z < sphereRadius * 0.12) bringSelectedToFront();
+function rebuildPrompt(force = false) {
+  if (!state.promptDirty || force) els.prompt.value = assembledPrompt(state, library);
+  if (!state.negativeDirty || force) els.negative.value = negativePrompt(state, library);
+  if (force) {
+    state.promptDirty = false;
+    state.negativeDirty = false;
   }
 }
 
-function removeTag(word) {
-  state.stages = state.stages.filter((stage) => stage.word !== word);
-  if (state.clusterWord === word) {
-    state.clusterWord = state.stages.length ? state.stages[state.stages.length - 1].word : null;
-  }
-  syncTagMarks();
-  layoutSphere();
-  renderPanel();
-}
-
-function toggleConnect(word) {
-  const stage = state.stages.find((item) => item.word === word);
-  if (!stage) return;
-  stage.connected = !stage.connected;
-  syncTagMarks();
-  renderPanel();
-}
-
-function setStrength(word, value) {
-  const stage = state.stages.find((item) => item.word === word);
-  if (!stage) return;
-  stage.strength = clamp(Number(value), 0, 4);
-  const phrase = stagesEl.querySelector(`.stage[data-word="${cssEscape(word)}"] .stage-fragment`);
-  if (phrase) phrase.textContent = sentenceFor(stage);
-  refreshPrompt();
-}
-
-function moveStage(word, delta) {
-  const index = state.stages.findIndex((stage) => stage.word === word);
-  const next = index + delta;
-  if (index < 0 || next < 0 || next >= state.stages.length) return;
-  const [item] = state.stages.splice(index, 1);
-  state.stages.splice(next, 0, item);
-  renderPanel();
-}
-
-function reorderStage(fromWord, toWord) {
-  if (fromWord === toWord) return;
-  const from = state.stages.findIndex((stage) => stage.word === fromWord);
-  const to = state.stages.findIndex((stage) => stage.word === toWord);
-  if (from < 0 || to < 0) return;
-  const [item] = state.stages.splice(from, 1);
-  state.stages.splice(to, 0, item);
-  renderPanel();
-}
-
-function toggleFavorite(word) {
-  if (!state.stages.some((stage) => stage.word === word)) return;
-  if (state.favorites.has(word)) state.favorites.delete(word);
-  else state.favorites.add(word);
-  saveFavorites();
-  renderPanel();
-}
-
-function loadFavorites() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
-    return new Set(Array.isArray(raw) ? raw.filter((item) => typeof item === "string") : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveFavorites() {
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify([...state.favorites]));
-}
-
-function syncTagMarks() {
-  const selected = new Map(state.stages.map((stage) => [stage.word, stage]));
-  sprites.forEach(({ tag: item, el }) => {
-    const stage = selected.get(item.word);
-    el.classList.toggle("is-selected", Boolean(stage));
-    el.classList.toggle("is-disconnected", Boolean(stage && !stage.connected));
-    el.classList.toggle("is-related", isRelatedVisible(item.word));
-  });
-}
-
-function renderFavorites() {
-  favoritesPanel.hidden = !state.favoritesOpen;
-  favoritesToggle.setAttribute("aria-expanded", state.favoritesOpen ? "true" : "false");
-  favoritesToggle.classList.toggle("is-active", state.favoritesOpen);
-  favoritesList.innerHTML = "";
-  const words = [...state.favorites].filter((word) => tagByWord.has(word)).sort();
-  favoritesEmpty.hidden = words.length > 0;
-  words.forEach((word) => {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "favorite-chip";
-    button.dataset.word = word;
-    button.innerHTML = `<span class="favorite-mark" aria-hidden="true">♥</span><span>${escapeHtml(word)}</span>`;
-    button.addEventListener("click", () => selectTag(word));
-    item.appendChild(button);
-    favoritesList.appendChild(item);
-  });
-}
-
-function categoryWords(name) {
-  const category = CATEGORIES.find((item) => item.name === name);
-  return category ? category.words : null;
-}
-
-function isCloudTag(word) {
-  const words = categoryWords(state.category);
-  if (!words || words.includes(word)) return true;
-  if (state.stages.some((stage) => stage.word === word)) return true;
-  return Boolean(state.clusterWord && relatedWords(state.clusterWord).includes(word));
+function pushHistory() {
+  const text = els.prompt.value.trim();
+  if (!text) return;
+  if (state.history[0] === text) return;
+  state.history.unshift(text);
+  state.history = state.history.slice(0, 30);
+  saveJson("history", state.history);
 }
 
 function renderCategories() {
-  categoriesEl.innerHTML = "";
-  CATEGORIES.forEach((category) => {
+  const names = categoriesForMode(library, state.mode);
+  els.categories.innerHTML = "";
+  names.forEach((name) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "category-btn" + (state.category === category.name ? " is-active" : "");
-    button.dataset.category = category.name;
-    button.dataset.count = String(category.words ? category.words.length : TAGS.length);
-    button.textContent = category.name;
-    button.setAttribute("aria-pressed", state.category === category.name ? "true" : "false");
-    button.addEventListener("click", () => setCategory(category.name));
-    categoriesEl.appendChild(button);
+    button.className = "category-btn" + (state.category === name ? " is-active" : "");
+    button.textContent = categoryLabel(state.lang, name);
+    button.addEventListener("click", () => {
+      state.category = name;
+      state.page = 0;
+      render();
+    });
+    els.categories.appendChild(button);
   });
 }
 
-function setCategory(name) {
-  if (!CATEGORIES.some((category) => category.name === name)) return;
-  state.category = name;
+function renderSelected() {
+  els.selected.innerHTML = "";
+  els.empty.hidden = state.selected.length > 0;
+  state.selected.forEach((item) => {
+    const tag = library.byWord.get(item.word);
+    if (!tag) return;
+    const li = document.createElement("li");
+    li.className = "selected-item";
+    li.innerHTML = `
+      <div class="selected-head">
+        <strong></strong>
+        <button type="button" class="icon-btn fav-btn"></button>
+        <button type="button" class="icon-btn remove-btn"></button>
+      </div>
+      <label class="intensity-row">
+        <span></span>
+        <input type="range" min="0" max="4" step="1" />
+      </label>`;
+    li.querySelector("strong").textContent = tag.label;
+    li.querySelector(".intensity-row span").textContent = t(state.lang, "intensity");
+    const slider = li.querySelector("input");
+    slider.value = String(item.strength);
+    slider.setAttribute("aria-label", `${t(state.lang, "intensity")} ${tag.label}`);
+    slider.addEventListener("change", () => {
+      remember();
+      item.strength = Number(slider.value);
+      state.promptDirty = false;
+      render();
+      pushHistory();
+    });
+    const fav = li.querySelector(".fav-btn");
+    fav.textContent = state.favorites.includes(item.word) ? "♥" : "♡";
+    fav.setAttribute("aria-label", t(state.lang, "favorite"));
+    fav.addEventListener("click", () => {
+      if (state.favorites.includes(item.word)) state.favorites = state.favorites.filter((word) => word !== item.word);
+      else state.favorites.push(item.word);
+      saveFavorites(state.favorites);
+      renderSelected();
+    });
+    const remove = li.querySelector(".remove-btn");
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", t(state.lang, "remove"));
+    remove.addEventListener("click", () => toggleTag(item.word));
+    els.selected.appendChild(li);
+  });
+}
+
+function renderAdvice() {
+  const words = selectedWords();
+  const recs = recommendationsFor(words).filter((word) => library.byWord.has(word));
+  els.recommendations.hidden = recs.length === 0;
+  els.recommendations.innerHTML = "";
+  if (recs.length) {
+    const label = document.createElement("span");
+    label.className = "chip-label";
+    label.textContent = t(state.lang, "recommendations");
+    els.recommendations.appendChild(label);
+    recs.forEach((word) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.textContent = library.byWord.get(word).label;
+      button.addEventListener("click", () => toggleTag(word));
+      els.recommendations.appendChild(button);
+    });
+  }
+  const clashes = contradictionsFor(words);
+  els.contradictions.hidden = clashes.length === 0;
+  els.contradictions.textContent = clashes.length ? `${t(state.lang, "contradictions")}: ${clashes.join("; ")}` : "";
+}
+
+function renderDrawers() {
+  fillDrawer(els.favoritesPanel, state.favorites.map((word) => ({ title: word, apply: () => toggleTag(word) })));
+  fillDrawer(els.promptsPanel, state.prompts.map((item, index) => ({
+    title: item.title,
+    apply: () => {
+      remember();
+      state.idea = item.idea || "";
+      state.mode = item.mode || state.mode;
+      state.selected = item.selected || [];
+      state.toggles = item.toggles || {};
+      state.promptDirty = false;
+      syncControls();
+      render();
+    },
+    remove: () => {
+      state.prompts.splice(index, 1);
+      saveJson("prompts", state.prompts);
+      renderDrawers();
+    },
+  })));
+  fillDrawer(els.historyPanel, state.history.map((text) => ({
+    title: text.slice(0, 80),
+    apply: () => {
+      state.promptDirty = true;
+      els.prompt.value = text;
+    },
+  })));
+}
+
+function fillDrawer(panel, items) {
+  panel.innerHTML = "";
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = t(state.lang, "emptyLibrary");
+    panel.appendChild(empty);
+    return;
+  }
+  items.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "drawer-row";
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "ghost-btn";
+    apply.textContent = item.title;
+    apply.addEventListener("click", item.apply);
+    row.appendChild(apply);
+    if (item.remove) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "icon-btn";
+      del.textContent = "×";
+      del.setAttribute("aria-label", t(state.lang, "delete"));
+      del.addEventListener("click", item.remove);
+      row.appendChild(del);
+    }
+    panel.appendChild(row);
+  });
+}
+
+function renderPresets() {
+  els.presets.innerHTML = "";
+  Object.keys(PRESETS).forEach((name) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip";
+    button.textContent = name;
+    button.addEventListener("click", () => applyPreset(name));
+    els.presets.appendChild(button);
+  });
+}
+
+function renderCloud() {
+  const page = visiblePage();
+  state.page = page.page;
+  els.pageLabel.textContent = `${page.page + 1} / ${page.pages}`;
+  const selected = new Set(selectedWords());
+  viz.setCards(page.items, selected, categoryLabel(state.lang, state.category), state.visual);
+  if (!page.items.length) els.pageLabel.textContent = t(state.lang, "noResults");
+}
+
+function render() {
+  applyLanguage();
+  applyTheme();
+  syncControls();
   renderCategories();
-  layoutSphere();
+  renderSelected();
+  renderAdvice();
+  renderPresets();
+  renderDrawers();
+  renderCloud();
+  rebuildPrompt();
 }
 
-function isRelatedVisible(word) {
-  if (!state.clusterWord) return false;
-  return relatedWords(state.clusterWord).includes(word);
+function toggleTag(word) {
+  const tag = library.byWord.get(word);
+  if (!tag) return;
+  remember();
+  const index = state.selected.findIndex((item) => item.word === word);
+  if (index >= 0) state.selected.splice(index, 1);
+  else state.selected.push({ word, strength: 2 });
+  state.promptDirty = false;
+  state.negativeDirty = false;
+  render();
+  pushHistory();
 }
 
-function relatedWords(word) {
-  if (RELATED[word]) return RELATED[word].filter((item) => tagByWord.has(item));
-  const item = tagByWord.get(word);
-  const category = CATEGORIES.find((entry) => entry.name === item?.category);
-  if (!category?.words) return [];
-  const index = category.words.indexOf(word);
-  if (index < 0) return [];
-  const related = [];
-  for (let offset = 1; related.length < 5 && offset < category.words.length; offset += 1) {
-    related.push(category.words[(index + offset) % category.words.length]);
-  }
-  return related.filter((entry) => tagByWord.has(entry));
+function applyPreset(name) {
+  const preset = PRESETS[name];
+  if (!preset) return;
+  remember();
+  state.mode = preset.mode;
+  state.idea = preset.idea;
+  state.detail = "detailed";
+  state.category = "All";
+  state.page = 0;
+  state.toggles = { ...(preset.toggles || {}) };
+  state.selected = preset.tags
+    .filter((word) => library.byWord.has(word))
+    .map((word) => ({ word, strength: 2 }));
+  state.promptDirty = false;
+  state.negativeDirty = false;
+  syncControls();
+  render();
+  pushHistory();
 }
 
-function sentenceFor(stage) {
-  const item = tagByWord.get(stage.word);
-  return item.sentences[stage.strength] || item.sentences[2];
-}
-
-function assembledPrompt() {
-  const parts = state.stages.filter((stage) => stage.connected).map((stage) => sentenceFor(stage));
-  if (!parts.length) return "";
-  return `${MODE_OPEN[state.mode]} ${parts.join(" ")}`;
-}
-
-function refreshPrompt() {
-  const prompt = assembledPrompt();
-  if (prompt) {
-    promptEl.textContent = prompt;
-    promptEl.dataset.empty = "false";
-    copyBtn.disabled = false;
-  } else {
-    promptEl.textContent = "The prompt appears after the first tag is selected.";
-    promptEl.dataset.empty = "true";
-    copyBtn.disabled = true;
-  }
-}
-
-function renderPanel() {
-  stagesEl.innerHTML = "";
-  emptyEl.hidden = state.stages.length > 0;
-
-  state.stages.forEach((stage, index) => {
-    const item = tagByWord.get(stage.word);
-    const row = document.createElement("li");
-    row.className = "stage" + (stage.connected ? "" : " is-disconnected");
-    row.dataset.word = stage.word;
-    row.draggable = true;
-
-    row.innerHTML = `
-      <div class="stage-top">
-        <span class="stage-index">${index + 1}</span>
-        <span class="stage-word">${escapeHtml(stage.word)}</span>
-        <button type="button" class="stage-heart" data-act="favorite" aria-label="Favorite ${escapeHtml(stage.word)}" aria-pressed="${state.favorites.has(stage.word) ? "true" : "false"}">${state.favorites.has(stage.word) ? "♥" : "♡"}</button>
-        <div class="strength" data-strength>
-          <button type="button" class="strength-btn" data-act="weaker" aria-label="Decrease strength">−</button>
-          <input class="strength-slider" type="range" min="0" max="4" step="1" value="${stage.strength}" aria-label="Strength for ${escapeHtml(stage.word)}" />
-          <button type="button" class="strength-btn" data-act="stronger" aria-label="Increase strength">+</button>
-        </div>
-        <span class="stage-handle" title="Drag stage" aria-hidden="true">⋮⋮</span>
-      </div>
-      <p class="stage-explain">${escapeHtml(item.explain)}</p>
-      <p class="stage-fragment">${escapeHtml(sentenceFor(stage))}</p>
-      <div class="stage-actions">
-        <button type="button" class="stage-btn" data-act="up">Up</button>
-        <button type="button" class="stage-btn" data-act="down">Down</button>
-        <button type="button" class="stage-btn" data-act="disconnect">${stage.connected ? "Disconnect" : "Connect"}</button>
-        <button type="button" class="stage-btn danger" data-act="remove">Remove</button>
-      </div>
-    `;
-
-    row.addEventListener("dragstart", (event) => {
-      if (event.target.closest("[data-strength]")) {
-        event.preventDefault();
-        return;
-      }
-      row.classList.add("is-dragging");
-      event.dataTransfer.setData("text/plain", stage.word);
-      event.dataTransfer.effectAllowed = "move";
-    });
-    row.addEventListener("dragend", () => row.classList.remove("is-dragging"));
-    row.addEventListener("dragover", (event) => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
-    });
-    row.addEventListener("drop", (event) => {
-      event.preventDefault();
-      const fromWord = event.dataTransfer.getData("text/plain");
-      reorderStage(fromWord, stage.word);
-    });
-
-    const slider = row.querySelector(".strength-slider");
-    slider.addEventListener("input", () => setStrength(stage.word, slider.value));
-    slider.addEventListener("pointerdown", (event) => event.stopPropagation());
-    row.querySelector('[data-act="weaker"]').addEventListener("click", () => {
-      setStrength(stage.word, stage.strength - 1);
-      slider.value = String(state.stages.find((entry) => entry.word === stage.word).strength);
-    });
-    row.querySelector('[data-act="stronger"]').addEventListener("click", () => {
-      setStrength(stage.word, stage.strength + 1);
-      slider.value = String(state.stages.find((entry) => entry.word === stage.word).strength);
-    });
-    row.querySelector('[data-act="up"]').addEventListener("click", () => moveStage(stage.word, -1));
-    row.querySelector('[data-act="down"]').addEventListener("click", () => moveStage(stage.word, 1));
-    row.querySelector('[data-act="disconnect"]').addEventListener("click", () => toggleConnect(stage.word));
-    row.querySelector('[data-act="remove"]').addEventListener("click", () => removeTag(stage.word));
-    const heart = row.querySelector('[data-act="favorite"]');
-    heart.addEventListener("pointerdown", (event) => event.stopPropagation());
-    heart.addEventListener("click", () => toggleFavorite(stage.word));
-
-    stagesEl.appendChild(row);
-  });
-
-  refreshPrompt();
-  renderFavorites();
-
-  leadEl.textContent =
-    state.mode === "video"
-      ? "Video mode. Each tag adds a stage. The slider sets how strongly it shapes the prompt."
-      : state.mode === "image"
-        ? "Image mode. Strength changes the wording of each stage."
-        : "Text mode. Strength changes the wording of each stage.";
-}
-
-function bindUi() {
-  document.querySelectorAll(".mode-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.mode = btn.dataset.mode;
-      document.querySelectorAll(".mode-btn").forEach((other) => {
-        const active = other === btn;
-        other.classList.toggle("is-active", active);
-        other.setAttribute("aria-checked", active ? "true" : "false");
-      });
-      renderPanel();
-    });
-  });
-
-  favoritesToggle.addEventListener("click", () => {
-    state.favoritesOpen = !state.favoritesOpen;
-    renderFavorites();
-  });
-
-  copyBtn.addEventListener("click", async () => {
-    const text = assembledPrompt();
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = "Copied";
-      setTimeout(() => {
-        copyBtn.textContent = "Copy";
-      }, 1200);
-    } catch {
-      copyBtn.textContent = "Copy failed";
-      setTimeout(() => {
-        copyBtn.textContent = "Copy";
-      }, 1200);
-    }
-  });
-}
-
-function layoutSphere() {
-  const active = sprites.filter((item) => isCloudTag(item.tag.word));
-  const spread = active.length > 48 ? 1 : 0.84;
-  sphereRadius = Math.min(width, height) * 0.42 * spread;
-  camera.position.z = sphereRadius * 3.9;
-  camera.updateProjectionMatrix();
-
-  const n = Math.max(1, active.length);
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const slots = [];
-  for (let i = 0; i < n; i++) {
-    const y = n === 1 ? 0 : 1 - (i / (n - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    slots.push(new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r));
-  }
-
-  const assigned = assignSlots(slots, active);
-  sprites.forEach((item) => {
-    if (!isCloudTag(item.tag.word)) {
-      item.sprite.visible = false;
-      return;
-    }
-    item.sprite.visible = true;
-    item.home.copy(assigned.get(item.tag.word)).multiplyScalar(sphereRadius);
-    item.sprite.position.copy(item.home);
-    item.target.copy(item.home);
-  });
-  updateClusterTargets();
-}
-
-function assignSlots(slots, active) {
-  const featured = ["sun", "snow", "winter", "autumn", "fog"].filter((word) =>
-    active.some((item) => item.tag.word === word),
-  );
-  const rot = new THREE.Euler(spin.x, spin.y, 0, "XYZ");
-  const ranked = slots
-    .map((slot, index) => {
-      const world = slot.clone().applyEuler(rot);
-      return { index, slot, z: world.z };
-    })
-    .sort((a, b) => b.z - a.z);
-
-  const front = ranked.filter((item) => item.z > 0.28);
-  const used = new Set();
-  const chosen = [];
-
-  featured.forEach(() => {
-    let best = null;
-    let bestScore = -Infinity;
-    front.forEach((candidate) => {
-      if (used.has(candidate.index)) return;
-      const spread = chosen.length
-        ? Math.min(...chosen.map((other) => candidate.slot.distanceTo(other.slot)))
-        : candidate.z;
-      const score = spread * 2 + candidate.z;
-      if (score > bestScore) {
-        bestScore = score;
-        best = candidate;
-      }
-    });
-    if (best) {
-      used.add(best.index);
-      chosen.push(best);
-    }
-  });
-
-  const remaining = ranked.filter((item) => !used.has(item.index));
-  const byWord = new Map();
-  featured.forEach((word, i) => {
-    if (chosen[i]) byWord.set(word, chosen[i].slot);
-  });
-  let cursor = 0;
-  active.forEach((item) => {
-    if (byWord.has(item.tag.word)) return;
-    byWord.set(item.tag.word, remaining[cursor].slot);
-    cursor += 1;
-  });
-  return byWord;
-}
-
-function updateClusterTargets() {
-  sprites.forEach((item) => item.target.copy(item.home));
-  if (!state.clusterWord) return;
-
-  const anchor = sprites.find((item) => item.tag.word === state.clusterWord);
-  if (!anchor) return;
-
-  const related = relatedWords(state.clusterWord);
-  const normal = anchor.home.clone().normalize();
-  const helper = Math.abs(normal.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
-  const tangent = new THREE.Vector3().crossVectors(helper, normal).normalize();
-  const bitangent = new THREE.Vector3().crossVectors(normal, tangent).normalize();
-  const ring = 0.62;
-
-  related.forEach((word, index) => {
-    const item = sprites.find((sprite) => sprite.tag.word === word);
-    if (!item) return;
-    const angle = (index / related.length) * Math.PI * 2;
-    _target
-      .copy(normal)
-      .addScaledVector(tangent, Math.cos(angle) * ring)
-      .addScaledVector(bitangent, Math.sin(angle) * ring)
-      .normalize()
-      .multiplyScalar(sphereRadius);
-    item.target.copy(_target);
-  });
-}
-
-function bringSelectedToFront() {
-  if (!state.stages.length) return;
-  const avg = new THREE.Vector3();
-  state.stages.forEach((stage) => {
-    const item = sprites.find((sprite) => sprite.tag.word === stage.word);
-    if (item) avg.add(item.sprite.position);
-  });
-  if (avg.lengthSq() < 1e-6) return;
-  avg.normalize();
-
-  const targetY = Math.atan2(avg.x, avg.z);
-  const targetX = Math.atan2(-avg.y, Math.hypot(avg.x, avg.z));
-  focusTween = {
-    fromX: spin.x,
-    fromY: spin.y,
-    toX: clamp(targetX, -1.05, 1.05),
-    toY: targetY,
-    start: performance.now(),
-    duration: 520,
-  };
-  spin.vx = 0;
-  spin.vy = 0;
-}
-
-function applyFocusTween() {
-  if (!focusTween) return;
-  const t = clamp((performance.now() - focusTween.start) / focusTween.duration, 0, 1);
-  const e = 1 - Math.pow(1 - t, 3);
-  spin.x = focusTween.fromX + (focusTween.toX - focusTween.fromX) * e;
-  spin.y = lerpAngle(focusTween.fromY, focusTween.toY, e);
-  if (t >= 1) focusTween = null;
-}
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  if (focusTween) {
-    applyFocusTween();
-  } else if (pointer.id === null) {
-    spin.y += spin.vy;
-    spin.x += spin.vx;
-    spin.x = clamp(spin.x, -1.15, 1.15);
-    spin.vx *= 0.94;
-    spin.vy *= 0.94;
-    if (Math.abs(spin.vx) < 0.0004) spin.vx = 0;
-    if (Math.abs(spin.vy) < 0.0004) spin.vy = 0;
-  }
-
-  sprites.forEach((item) => {
-    item.sprite.position.lerp(item.target, 0.12);
-  });
-
-  group.rotation.x = spin.x;
-  group.rotation.y = spin.y;
-  group.updateMatrixWorld(true);
-
-  const selected = new Set(state.stages.map((stage) => stage.word));
-  const related = new Set(state.clusterWord ? relatedWords(state.clusterWord) : []);
-  const frontCut = sprites.filter((entry) => isCloudTag(entry.tag.word)).length > 48 ? 0.02 : -0.22;
-  sprites.forEach(({ tag: item, sprite, label, el }) => {
-    sprite.getWorldPosition(_world);
-    const near = clamp((_world.z + sphereRadius) / (sphereRadius * 2), 0, 1);
-    const isSelected = selected.has(item.word);
-    const isRelated = related.has(item.word);
-    const inCategory = isCloudTag(item.word);
-    const onFront = _world.z > sphereRadius * frontCut;
-    const scale = 0.78 + near * 0.2;
-    const opacity = isSelected || isRelated ? Math.max(0.88, 0.35 + near * 0.65) : 0.22 + near * 0.78;
-    label.style.transform = `scale(${scale.toFixed(3)})`;
-    label.style.opacity = opacity.toFixed(3);
-    el.style.zIndex = String(Math.round((isSelected ? 3000 : isRelated ? 2000 : FEATURED.has(item.word) ? 1500 : 0) + near * 1000));
-    const keep = inCategory && (onFront || isSelected || isRelated || FEATURED.has(item.word));
-    el.dataset.front = keep ? "1" : "0";
-    el.style.visibility = keep ? "visible" : "hidden";
-    el.style.pointerEvents = keep ? "auto" : "none";
-    el.classList.remove("is-occluded");
-  });
-
-  renderer.render(scene, camera);
-  resolveLabelCollisions(selected, related);
-  hideLabelsOutsideCloud(selected, related);
-}
-
-function hideLabelsOutsideCloud(selected, related) {
-  const cloud = cloudEl.getBoundingClientRect();
-  const pad = 10;
-  sprites.forEach(({ tag: item, el }) => {
-    if (el.style.visibility === "hidden") return;
-    const rect = el.getBoundingClientRect();
-    const inside =
-      rect.left >= cloud.left + pad &&
-      rect.right <= cloud.right - pad &&
-      rect.top >= cloud.top + pad &&
-      rect.bottom <= cloud.bottom - pad;
-    if (!inside && !selected.has(item.word) && !related.has(item.word) && !FEATURED.has(item.word)) {
-      el.style.visibility = "hidden";
-      el.style.pointerEvents = "none";
-      el.classList.add("is-occluded");
-    }
-  });
-}
-
-function resolveLabelCollisions(selected, related) {
-  const visible = sprites
-    .filter(({ el }) => el.dataset.front === "1")
-    .map((item) => {
-      item.sprite.getWorldPosition(_world);
-      return {
-        ...item,
-        z: _world.z,
-        selected: selected.has(item.tag.word),
-        related: related.has(item.tag.word),
-        featured: FEATURED.has(item.tag.word),
-        rect: item.el.getBoundingClientRect(),
-      };
-    })
-    .sort((a, b) => {
-      if (a.selected !== b.selected) return a.selected ? -1 : 1;
-      if (a.related !== b.related) return a.related ? -1 : 1;
-      if (a.featured !== b.featured) return a.featured ? -1 : 1;
-      return b.z - a.z;
-    });
-
-  const kept = [];
-  visible.forEach((item) => {
-    const padded = inflate(item.rect, 2);
-    const hits = kept.some((other) => overlaps(padded, other));
-    if (hits && !item.selected && !item.related && !item.featured) {
-      item.el.style.visibility = "hidden";
-      item.el.style.pointerEvents = "none";
-      item.el.classList.add("is-occluded");
-      return;
-    }
-    kept.push(padded);
-  });
-}
-
-function inflate(rect, pad) {
+function combination() {
   return {
-    left: rect.left - pad,
-    right: rect.right + pad,
-    top: rect.top - pad,
-    bottom: rect.bottom + pad,
+    mode: state.mode,
+    idea: state.idea,
+    detail: state.detail,
+    selected: state.selected,
+    toggles: state.toggles,
+    visual: state.visual,
   };
 }
 
-function overlaps(a, b) {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+function applyCombination(data) {
+  if (!data || typeof data !== "object") return false;
+  state.mode = data.mode || state.mode;
+  state.idea = data.idea || "";
+  state.detail = data.detail || "detailed";
+  state.selected = Array.isArray(data.selected) ? data.selected.filter((item) => item && library.byWord.has(item.word)) : [];
+  state.toggles = data.toggles || {};
+  state.visual = data.visual || state.visual;
+  state.promptDirty = false;
+  state.negativeDirty = false;
+  return true;
 }
 
-function lerpAngle(from, to, t) {
-  let delta = to - from;
-  while (delta > Math.PI) delta -= Math.PI * 2;
-  while (delta < -Math.PI) delta += Math.PI * 2;
-  return from + delta * t;
+function encodeShare(data) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
+function decodeShare(value) {
+  const padded = value.replaceAll("-", "+").replaceAll("_", "/");
+  return JSON.parse(decodeURIComponent(escape(atob(padded))));
 }
 
-function capitalize(value) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
+function download(filename, text, type) {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
-function cssEscape(value) {
-  return window.CSS && CSS.escape ? CSS.escape(value) : value;
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  setStatus("copied");
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+function bind() {
+  els.language.addEventListener("change", () => {
+    state.lang = els.language.value;
+    saveJson("lang", state.lang);
+    render();
+  });
+  els.theme.addEventListener("change", () => {
+    state.theme = els.theme.value;
+    saveJson("theme", state.theme);
+    applyTheme();
+  });
+  els.mode.addEventListener("change", () => {
+    remember();
+    state.mode = els.mode.value;
+    state.page = 0;
+    state.promptDirty = false;
+    render();
+  });
+  els.detail.addEventListener("change", () => {
+    remember();
+    state.detail = els.detail.value;
+    state.promptDirty = false;
+    rebuildPrompt(true);
+    pushHistory();
+  });
+  els.idea.addEventListener("input", () => {
+    state.idea = els.idea.value;
+    state.promptDirty = false;
+    rebuildPrompt(true);
+  });
+  els.idea.addEventListener("change", () => {
+    remember();
+    pushHistory();
+  });
+  els.search.addEventListener("input", () => {
+    state.query = els.search.value;
+    state.page = 0;
+    renderCloud();
+  });
+  els.customForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const word = els.customTag.value.trim().toLowerCase();
+    if (!word) return;
+    remember();
+    if (!library.byWord.has(word)) {
+      state.customTags.push({ word, category: state.category === "All" ? "Subject" : state.category });
+      saveJson("customTags", state.customTags);
+      library = buildLibrary(state.customTags);
+    }
+    els.customTag.value = "";
+    state.query = word;
+    els.search.value = word;
+    state.page = 0;
+    if (!state.selected.some((item) => item.word === word)) state.selected.push({ word, strength: 2 });
+    state.promptDirty = false;
+    render();
+  });
+  document.getElementById("prev-page").addEventListener("click", () => {
+    state.page = Math.max(0, state.page - 1);
+    renderCloud();
+  });
+  document.getElementById("next-page").addEventListener("click", () => {
+    state.page += 1;
+    renderCloud();
+  });
+  document.getElementById("visual-modes").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-view]");
+    if (!button) return;
+    state.visual = button.dataset.view;
+    viz.setMode(state.visual);
+    syncControls();
+    renderCloud();
+  });
+  const auto = document.getElementById("auto-rotate");
+  auto.addEventListener("click", () => {
+    const on = !auto.classList.contains("is-on");
+    auto.classList.toggle("is-on", on);
+    viz.setAutoRotate(on);
+  });
+  document.getElementById("reset-view").addEventListener("click", () => viz.resetView());
+  document.getElementById("fullscreen").addEventListener("click", async () => {
+    if (!document.fullscreenElement) await els.stage.requestFullscreen?.();
+    else await document.exitFullscreen?.();
+  });
+  document.querySelectorAll("[data-toggle]").forEach((input) => {
+    input.addEventListener("change", () => {
+      remember();
+      state.toggles[input.dataset.toggle] = input.checked;
+      state.promptDirty = false;
+      state.negativeDirty = false;
+      rebuildPrompt(true);
+    });
+  });
+  els.prompt.addEventListener("input", () => {
+    state.promptDirty = true;
+  });
+  els.negative.addEventListener("input", () => {
+    state.negativeDirty = true;
+  });
+  document.getElementById("copy-prompt").addEventListener("click", () => copyText(els.prompt.value));
+  document.getElementById("copy-negative").addEventListener("click", () => copyText(els.negative.value));
+  document.getElementById("surprise").addEventListener("click", () => {
+    const names = Object.keys(PRESETS);
+    applyPreset(names[Math.floor(Math.random() * names.length)]);
+  });
+  document.getElementById("undo").addEventListener("click", () => {
+    if (!undoStack.length) return;
+    redoStack.push(snapshot());
+    restoreSnapshot(undoStack.pop());
+  });
+  document.getElementById("redo").addEventListener("click", () => {
+    if (!redoStack.length) return;
+    undoStack.push(snapshot());
+    restoreSnapshot(redoStack.pop());
+  });
+  document.getElementById("favorites-toggle").addEventListener("click", () => {
+    els.favoritesPanel.hidden = !els.favoritesPanel.hidden;
+  });
+  document.getElementById("prompts-toggle").addEventListener("click", () => {
+    els.promptsPanel.hidden = !els.promptsPanel.hidden;
+  });
+  document.getElementById("history-toggle").addEventListener("click", () => {
+    els.historyPanel.hidden = !els.historyPanel.hidden;
+  });
+  document.getElementById("save-prompt").addEventListener("click", () => {
+    state.prompts.unshift({
+      title: (state.idea || els.prompt.value).slice(0, 48) || "Prompt",
+      idea: state.idea,
+      mode: state.mode,
+      selected: state.selected,
+      toggles: state.toggles,
+      prompt: els.prompt.value,
+    });
+    state.prompts = state.prompts.slice(0, 40);
+    saveJson("prompts", state.prompts);
+    renderDrawers();
+    setStatus("saved");
+  });
+  document.getElementById("share").addEventListener("click", async () => {
+    const url = `${location.origin}${location.pathname}#s=${encodeShare(combination())}`;
+    history.replaceState(null, "", url);
+    await copyText(url);
+  });
+  document.getElementById("export-txt").addEventListener("click", () => {
+    download("promptspace.txt", `${els.prompt.value}\n\nNegative prompt:\n${els.negative.value}\n`, "text/plain");
+  });
+  document.getElementById("export-json").addEventListener("click", () => {
+    download("promptspace.json", JSON.stringify({ ...combination(), prompt: els.prompt.value, negative: els.negative.value }, null, 2), "application/json");
+  });
+  document.getElementById("import-json").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      remember();
+      if (!applyCombination(data)) throw new Error("bad");
+      syncControls();
+      render();
+      if (data.prompt) {
+        state.promptDirty = true;
+        els.prompt.value = data.prompt;
+      }
+      setStatus("restored");
+    } catch {
+      setStatus("importFailed");
+    }
+    event.target.value = "";
+  });
+  window.addEventListener("resize", () => renderCloud());
 }
+
+function restoreFromHash() {
+  const match = location.hash.match(/s=([^&]+)/);
+  if (!match) return;
+  try {
+    if (applyCombination(decodeShare(match[1]))) setStatus("restored");
+  } catch {
+    setStatus("importFailed");
+  }
+}
+
+bind();
+restoreFromHash();
+render();

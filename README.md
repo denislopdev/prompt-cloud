@@ -1,9 +1,16 @@
-# Tag cloud
+# PromptSpace 3D
 
-This page builds a prompt from one-word directions. A vertical category list sits on the left edge of the cloud. There are 23 theme categories, and each category holds at least 50 tags. Clicking a category shows that category's tags on the 3D sphere. Drag to rotate and click a word to select it. Selecting a tag brings related tags nearby. On the right, each selected tag becomes a stage with a heart, a strength slider, a short explanation, and a sentence. The heart marks that selected tag as a favorite. The Favorites button lists every saved favorite, and favorites stay after reload. Stages can be disconnected, removed, and reordered. The full prompt is written as prose and rebuilds as strength changes. The default mode is video generation.
+PromptSpace 3D is a static prompt builder. Glass cards stand for tags. Select cards, describe an idea, and the page writes one English prompt. The interface is available in English, Russian, and Hebrew. Generated prompts stay in English.
 
-## How to open
+The page runs on GitHub Pages. It needs no API key, no server, and no paid service. Favorites, custom tags, saved prompts, history, language, and theme stay in the browser.
 
-Open the published page. These files are a static site and must be served over HTTP. The page loads the vendored Three.js files, so `npm install` is optional.
+## What it does
 
-The page is designed for 100% browser zoom.
+- Shows a page of glass cards instead of the whole library at once. Search, category buttons, and pagination choose which cards appear.
+- Arranges the current page as a sphere, helix, grid, wall, galaxy, or mind map. Drag to rotate, scroll or pinch to zoom, and use auto rotate, reset view, and fullscreen.
+- Builds prompts for text to image, text to video, image to video, text to text, and image editing.
+- Keeps the original idea and blends it with the selected tags. Detail can be short, detailed, or professional. The finished prompt stays editable.
+- Recommends related tags and flags contradictions, such as a static camera and a handheld camera in the same shot.
+- Includes presets, surprise selection, favorites, saved prompts, history, undo and redo, copy, a share link, and TXT or JSON export and import.
+
+The original theme library is still included, with at least 50 tags in each of its 23 categories. Added categories cover subject, environment, weather, lighting, camera, motion, style, mood, color, effects, composition, texture, realism, animation, sound, writing, tone, audience, and negative prompt.
