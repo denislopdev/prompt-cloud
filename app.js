@@ -3,179 +3,179 @@ import { CSS3DRenderer, CSS3DSprite } from "three/addons/renderers/CSS3DRenderer
 
 const TAGS = [
   {
-    word: "солнце",
+    word: "sun",
     explain: {
-      video: "Задаёт тёплый дневной свет и ясное небо.",
-      image: "Делает кадр солнечным и тёплым.",
-      text: "Вводит мотив солнечного дня.",
+      video: "Sets warm daylight and a clear sky.",
+      image: "Makes the frame sunny and warm.",
+      text: "Introduces the motif of a sunny day.",
     },
     fragment: {
-      video: "солнечный день",
-      image: "солнечный свет",
-      text: "солнечный день",
+      video: "sunny day",
+      image: "sunlight",
+      text: "sunny day",
     },
   },
   {
-    word: "снег",
+    word: "snow",
     explain: {
-      video: "Добавляет снег вокруг сцены и в воздухе.",
-      image: "Покрывает пространство снегом.",
-      text: "Добавляет образ снега вокруг.",
+      video: "Adds snow around the scene and in the air.",
+      image: "Covers the space with snow.",
+      text: "Adds the image of snow around.",
     },
     fragment: {
-      video: "вокруг снег",
-      image: "снег вокруг",
-      text: "вокруг лежит снег",
+      video: "snow around",
+      image: "snow around",
+      text: "snow lies around",
     },
   },
   {
-    word: "зима",
+    word: "winter",
     explain: {
-      video: "Переводит сцену в зимнее время года.",
-      image: "Задаёт зимнюю атмосферу кадра.",
-      text: "Делает повествование зимним.",
+      video: "Moves the scene into winter.",
+      image: "Sets a winter atmosphere.",
+      text: "Makes the story wintry.",
     },
     fragment: {
-      video: "зимний пейзаж",
-      image: "зимняя атмосфера",
-      text: "зимой",
+      video: "winter landscape",
+      image: "winter atmosphere",
+      text: "in winter",
     },
   },
   {
-    word: "ветер",
+    word: "wind",
     explain: {
-      video: "Добавляет движение воздуха: снег и ткань колышутся.",
-      image: "Показывает следы ветра в кадре.",
-      text: "Вводит ощущение ветра.",
+      video: "Adds moving air: snow and fabric stir.",
+      image: "Shows traces of wind in the frame.",
+      text: "Introduces a sense of wind.",
     },
     fragment: {
-      video: "лёгкий ветер",
-      image: "ветер в кадре",
-      text: "дует ветер",
+      video: "light wind",
+      image: "wind in the frame",
+      text: "wind blows",
     },
   },
-  mk("дождь", "Мокрая улица и капли в кадре.", "дождь", "идёт дождь"),
-  mk("туман", "Мягкая дымка и приглушённая даль.", "туман", "густой туман"),
-  mk("ночь", "Тёмное время суток и редкий свет.", "ночная сцена", "ночью"),
-  mk("рассвет", "Первый свет и холодные длинные тени.", "рассвет", "на рассвете"),
-  mk("закат", "Тёплое низкое солнце и длинные тени.", "закат", "на закате"),
-  mk("осень", "Жёлтая листва и прохладный воздух.", "осенний день", "осенью"),
-  mk("весна", "Талая вода и свежая зелень.", "весенний день", "весной"),
-  mk("лето", "Яркий свет и насыщенные цвета.", "летний день", "летом"),
-  mk("лес", "Деревья, хвоя и глубина чащи.", "лес вокруг", "в лесу"),
-  mk("море", "Горизонт воды и солёный воздух.", "море", "у моря"),
-  mk("горы", "Хребты и высокий горизонт.", "горы на фоне", "в горах"),
-  mk("город", "Улицы, фасады и городской ритм.", "городской фон", "в городе"),
-  mk("улица", "Тротуар, вывески и прохожие.", "улица", "на улице"),
-  mk("огонь", "Тёплый живой свет пламени.", "огонь рядом", "горит огонь"),
-  mk("лёд", "Блестящая корка и холодный блеск.", "лёд", "лёд под ногами"),
-  mk("луна", "Холодный ночной свет.", "лунный свет", "при луне"),
-  mk("звёзды", "Ясное небо и точечный свет.", "звёздное небо", "под звёздами"),
-  mk("облака", "Мягкое небо и меняющийся свет.", "облака", "облачное небо"),
-  mk("гроза", "Тяжёлое небо и резкие вспышки.", "гроза", "надвигается гроза"),
-  mk("река", "Течение и отражения на воде.", "река", "у реки"),
-  mk("поле", "Открытое пространство и низкий горизонт.", "поле", "в поле"),
-  mk("пустыня", "Песок, жара и пустой горизонт.", "пустыня", "в пустыне"),
-  mk("сумерки", "Синий час между днём и ночью.", "сумерки", "в сумерках"),
-  mk("полдень", "Высокое солнце и короткие тени.", "полдень", "в полдень"),
-  mk("утро", "Свежий свет начала дня.", "утро", "утром"),
-  mk("вечер", "Мягкий свет конца дня.", "вечер", "вечером"),
-  mk("тишина", "Мало движения и спокойный ритм.", "тихая сцена", "в тишине"),
-  mk("толпа", "Много людей и живой фон.", "толпа вокруг", "в толпе"),
-  mk("скорость", "Быстрое движение камеры или объекта.", "быстрое движение", "на скорости"),
-  mk("макро", "Крупная деталь и малая глубина.", "макросъёмка", "крупным планом"),
-  mk("портрет", "Человек как главный объект.", "портрет", "портрет героя"),
-  mk("пейзаж", "Пространство важнее фигуры.", "широкий пейзаж", "пейзаж"),
-  mk("неон", "Цветной искусственный свет.", "неоновый свет", "неоновые огни"),
-  mk("пастель", "Мягкая приглушённая палитра.", "пастельные тона", "пастельные цвета"),
-  mk("контраст", "Резкая разница света и тени.", "высокий контраст", "контрастный свет"),
-  mk("дым", "Полупрозрачные клубы в воздухе.", "дым", "клубы дыма"),
-  mk("пар", "Тёплый пар над поверхностью.", "пар", "поднимается пар"),
-  mk("пыль", "Взвесь в лучах света.", "пыль в воздухе", "пыльный воздух"),
-  mk("листья", "Листва как фактура сцены.", "листья", "опавшие листья"),
-  mk("цветы", "Цвет и живая деталь.", "цветы", "цветы вокруг"),
-  mk("трава", "Низкая зелень переднего плана.", "трава", "высокая трава"),
-  mk("песок", "Сыпучая фактура земли.", "песок", "песок под ногами"),
-  mk("камни", "Твёрдая неровная поверхность.", "камни", "каменистая земля"),
-  mk("стекло", "Отражения и прозрачные плоскости.", "стекло", "стеклянные поверхности"),
-  mk("металл", "Холодный блеск и жёсткие блики.", "металл", "металлический блеск"),
-  mk("дерево", "Тёплая фактура древесины.", "дерево", "деревянные поверхности"),
-  mk("вода", "Блики и текучая поверхность.", "вода", "вода рядом"),
-  mk("волна", "Ритм воды и движение берега.", "волны", "набегает волна"),
-  mk("птицы", "Живое движение в небе.", "птицы в небе", "летят птицы"),
-  mk("лошадь", "Животное как направление сцены.", "лошадь", "лошадь в кадре"),
-  mk("машина", "Техника и дорога.", "машина", "машина на дороге"),
-  mk("поезд", "Рельсы и длинное движение.", "поезд", "едет поезд"),
-  mk("мост", "Переход над пространством.", "мост", "на мосту"),
-  mk("замок", "Камень, башни и старый силуэт.", "замок", "старый замок"),
-  mk("рынок", "Прилавки, цвет и шум.", "рынок", "на рынке"),
-  mk("кафе", "Столики и тёплый интерьер.", "кафе", "в кафе"),
-  mk("окно", "Рама света и взгляд наружу.", "вид из окна", "у окна"),
-  mk("дверь", "Порог и переход между местами.", "дверь", "открытая дверь"),
-  mk("лестница", "Ступени и вертикальный ритм.", "лестница", "на лестнице"),
-  mk("крыша", "Высота и город сверху.", "крыша", "на крыше"),
-  mk("балкон", "Край дома и вид наружу.", "балкон", "на балконе"),
-  mk("пляж", "Песок у воды.", "пляж", "на пляже"),
-  mk("остров", "Суша среди воды.", "остров", "на острове"),
-  mk("водопад", "Падающая вода и брызги.", "водопад", "у водопада"),
-  mk("пещера", "Камень и слабый свет.", "пещера", "в пещере"),
-  mk("тропа", "Узкий путь через пространство.", "тропа", "по тропе"),
-  mk("мороз", "Иней, холод и резкий воздух.", "мороз", "сильный мороз"),
-  mk("иней", "Белая корка на поверхностях.", "иней", "всё в инее"),
-  mk("метель", "Снег и ветер вместе.", "метель", "метёт метель"),
-  mk("жара", "Марево и тяжёлый свет.", "жара", "сильная жара"),
-  mk("свет", "Ясный источник освещения.", "яркий свет", "много света"),
-  mk("тень", "Тёмные плоскости и глубина.", "глубокие тени", "длинные тени"),
-  mk("блик", "Короткий яркий отсвет.", "блики", "световые блики"),
-  mk("силуэт", "Фигура против света.", "силуэт", "силуэт на фоне"),
-  mk("движение", "Камера или объект не стоят на месте.", "плавное движение", "в движении"),
-  mk("покой", "Медленный ритм и устойчивость.", "спокойный кадр", "в покое"),
-  mk("крупно", "Объект занимает почти весь кадр.", "крупный план", "крупно"),
-  mk("широко", "Много пространства вокруг объекта.", "широкий план", "широкий кадр"),
-  mk("сверху", "Взгляд с высоты.", "вид сверху", "камера сверху"),
-  mk("сбоку", "Боковой ракурс.", "вид сбоку", "камера сбоку"),
+  mk("rain", "A wet street and drops in the frame.", "rain", "it is raining"),
+  mk("fog", "Soft haze and a muted distance.", "fog", "thick fog"),
+  mk("night", "Dark hours and sparse light.", "night scene", "at night"),
+  mk("dawn", "First light and long cold shadows.", "dawn", "at dawn"),
+  mk("sunset", "Low warm sun and long shadows.", "sunset", "at sunset"),
+  mk("autumn", "Yellow leaves and cool air.", "autumn day", "in autumn"),
+  mk("spring", "Meltwater and fresh green.", "spring day", "in spring"),
+  mk("summer", "Bright light and saturated color.", "summer day", "in summer"),
+  mk("forest", "Trees, needles, and depth of woods.", "forest around", "in the forest"),
+  mk("sea", "A water horizon and salt air.", "sea", "by the sea"),
+  mk("mountains", "Ridges and a high horizon.", "mountains behind", "in the mountains"),
+  mk("city", "Streets, facades, and urban rhythm.", "city backdrop", "in the city"),
+  mk("street", "Sidewalk, signs, and passersby.", "street", "on the street"),
+  mk("fire", "Warm living light of flame.", "fire nearby", "a fire burns"),
+  mk("ice", "A shining crust and cold gleam.", "ice", "ice underfoot"),
+  mk("moon", "Cold night light.", "moonlight", "by moonlight"),
+  mk("stars", "Clear sky and point light.", "starry sky", "under the stars"),
+  mk("clouds", "Soft sky and changing light.", "clouds", "cloudy sky"),
+  mk("storm", "Heavy sky and sharp flashes.", "storm", "a storm approaches"),
+  mk("river", "Current and reflections on water.", "river", "by the river"),
+  mk("field", "Open space and a low horizon.", "field", "in the field"),
+  mk("desert", "Sand, heat, and an empty horizon.", "desert", "in the desert"),
+  mk("twilight", "The blue hour between day and night.", "twilight", "at twilight"),
+  mk("noon", "High sun and short shadows.", "noon", "at noon"),
+  mk("morning", "Fresh light at the start of day.", "morning", "in the morning"),
+  mk("evening", "Soft light at the end of day.", "evening", "in the evening"),
+  mk("silence", "Little motion and a calm rhythm.", "quiet scene", "in silence"),
+  mk("crowd", "Many people and a lively background.", "crowd around", "in the crowd"),
+  mk("speed", "Fast motion of camera or subject.", "fast motion", "at speed"),
+  mk("macro", "A large detail and shallow depth.", "macro shot", "close-up"),
+  mk("portrait", "A person as the main subject.", "portrait", "portrait of the hero"),
+  mk("landscape", "Space matters more than the figure.", "wide landscape", "landscape"),
+  mk("neon", "Colored artificial light.", "neon light", "neon lights"),
+  mk("pastel", "A soft muted palette.", "pastel tones", "pastel colors"),
+  mk("contrast", "A sharp split of light and shadow.", "high contrast", "contrast light"),
+  mk("smoke", "Translucent clouds in the air.", "smoke", "clouds of smoke"),
+  mk("steam", "Warm vapor over a surface.", "steam", "steam rises"),
+  mk("dust", "Particles hanging in light beams.", "dust in the air", "dusty air"),
+  mk("leaves", "Foliage as scene texture.", "leaves", "fallen leaves"),
+  mk("flowers", "Color and living detail.", "flowers", "flowers around"),
+  mk("grass", "Low green in the foreground.", "grass", "tall grass"),
+  mk("sand", "Loose earth texture.", "sand", "sand underfoot"),
+  mk("stones", "A hard uneven surface.", "stones", "stony ground"),
+  mk("glass", "Reflections and transparent planes.", "glass", "glass surfaces"),
+  mk("metal", "Cold shine and hard highlights.", "metal", "metallic shine"),
+  mk("wood", "Warm wood texture.", "wood", "wooden surfaces"),
+  mk("water", "Highlights and a moving surface.", "water", "water nearby"),
+  mk("wave", "Rhythm of water and shore motion.", "waves", "a wave rolls in"),
+  mk("birds", "Living motion in the sky.", "birds in the sky", "birds fly"),
+  mk("horse", "An animal as the scene direction.", "horse", "a horse in frame"),
+  mk("car", "Vehicle and road.", "car", "a car on the road"),
+  mk("train", "Rails and long motion.", "train", "a train passes"),
+  mk("bridge", "A crossing over space.", "bridge", "on the bridge"),
+  mk("castle", "Stone, towers, and an old silhouette.", "castle", "an old castle"),
+  mk("market", "Stalls, color, and noise.", "market", "at the market"),
+  mk("cafe", "Tables and a warm interior.", "cafe", "in a cafe"),
+  mk("window", "A frame of light and a view out.", "view from a window", "by the window"),
+  mk("door", "A threshold between places.", "door", "an open door"),
+  mk("stairs", "Steps and vertical rhythm.", "stairs", "on the stairs"),
+  mk("roof", "Height and the city from above.", "roof", "on the roof"),
+  mk("balcony", "The edge of a house and a view out.", "balcony", "on the balcony"),
+  mk("beach", "Sand by the water.", "beach", "on the beach"),
+  mk("island", "Land surrounded by water.", "island", "on the island"),
+  mk("waterfall", "Falling water and spray.", "waterfall", "by the waterfall"),
+  mk("cave", "Stone and low light.", "cave", "in the cave"),
+  mk("path", "A narrow way through space.", "path", "along the path"),
+  mk("frost", "Rime, cold, and sharp air.", "frost", "hard frost"),
+  mk("rime", "A white crust on surfaces.", "rime", "everything in rime"),
+  mk("blizzard", "Snow and wind together.", "blizzard", "a blizzard blows"),
+  mk("heat", "Haze and heavy light.", "heat", "intense heat"),
+  mk("light", "A clear source of illumination.", "bright light", "plenty of light"),
+  mk("shadow", "Dark planes and depth.", "deep shadows", "long shadows"),
+  mk("highlight", "A short bright glint.", "highlights", "light highlights"),
+  mk("silhouette", "A figure against the light.", "silhouette", "silhouette against the background"),
+  mk("motion", "Camera or subject does not stay still.", "smooth motion", "in motion"),
+  mk("calm", "Slow rhythm and steadiness.", "calm frame", "at rest"),
+  mk("close", "The subject fills almost the whole frame.", "close shot", "close"),
+  mk("wide", "Lots of space around the subject.", "wide shot", "wide frame"),
+  mk("above", "A view from height.", "view from above", "camera above"),
+  mk("side", "A side angle.", "side view", "camera from the side"),
 ].filter((tag) =>
   [
-    "солнце",
-    "снег",
-    "ветер",
-    "зима",
-    "дождь",
-    "туман",
-    "ночь",
-    "рассвет",
-    "закат",
-    "осень",
-    "весна",
-    "лето",
-    "лес",
-    "море",
-    "горы",
-    "город",
-    "огонь",
-    "лёд",
-    "луна",
-    "звёзды",
-    "облака",
-    "гроза",
-    "река",
-    "поле",
-    "сумерки",
-    "тишина",
-    "пейзаж",
-    "неон",
-    "дым",
-    "листья",
-    "вода",
-    "волна",
-    "поезд",
-    "мост",
-    "замок",
-    "пляж",
-    "мороз",
-    "свет",
-    "тень",
-    "движение",
+    "sun",
+    "snow",
+    "wind",
+    "winter",
+    "rain",
+    "fog",
+    "night",
+    "dawn",
+    "sunset",
+    "autumn",
+    "spring",
+    "summer",
+    "forest",
+    "sea",
+    "mountains",
+    "city",
+    "fire",
+    "ice",
+    "moon",
+    "stars",
+    "clouds",
+    "storm",
+    "river",
+    "field",
+    "twilight",
+    "silence",
+    "landscape",
+    "neon",
+    "smoke",
+    "leaves",
+    "water",
+    "wave",
+    "train",
+    "bridge",
+    "castle",
+    "beach",
+    "frost",
+    "light",
+    "shadow",
+    "motion",
   ].includes(tag.word)
 );
 
@@ -196,9 +196,9 @@ function mk(word, explain, videoFragment, textFragment) {
 }
 
 const MODE_LEAD = {
-  video: "Кинематографичное видео",
-  image: "Изображение",
-  text: "Текст",
+  video: "Cinematic video",
+  image: "Image",
+  text: "Text",
 };
 
 const state = {
@@ -454,15 +454,15 @@ function renderPanel() {
       <div class="stage-top">
         <span class="stage-index">${index + 1}</span>
         <span class="stage-word">${escapeHtml(stage.word)}</span>
-        <span class="stage-handle" title="Перетащить этап" aria-hidden="true">⋮⋮</span>
+        <span class="stage-handle" title="Drag stage" aria-hidden="true">⋮⋮</span>
       </div>
       <p class="stage-explain">${escapeHtml(tag.explain[state.mode])}</p>
       <p class="stage-fragment">${escapeHtml(tag.fragment[state.mode])}</p>
       <div class="stage-actions">
-        <button type="button" class="stage-btn" data-act="up">Выше</button>
-        <button type="button" class="stage-btn" data-act="down">Ниже</button>
-        <button type="button" class="stage-btn" data-act="disconnect">${stage.connected ? "Отключить" : "Подключить"}</button>
-        <button type="button" class="stage-btn danger" data-act="remove">Удалить</button>
+        <button type="button" class="stage-btn" data-act="up">Up</button>
+        <button type="button" class="stage-btn" data-act="down">Down</button>
+        <button type="button" class="stage-btn" data-act="disconnect">${stage.connected ? "Disconnect" : "Connect"}</button>
+        <button type="button" class="stage-btn danger" data-act="remove">Remove</button>
       </div>
     `;
 
@@ -496,17 +496,17 @@ function renderPanel() {
     promptEl.dataset.empty = "false";
     copyBtn.disabled = false;
   } else {
-    promptEl.textContent = "Промпт появится после выбора первого тега.";
+    promptEl.textContent = "The prompt appears after the first tag is selected.";
     promptEl.dataset.empty = "true";
     copyBtn.disabled = true;
   }
 
   leadEl.textContent =
     state.mode === "video"
-      ? "Режим видео. Каждый тег добавляет этап и короткий фрагмент промпта."
+      ? "Video mode. Each tag adds a stage and a short prompt fragment."
       : state.mode === "image"
-        ? "Режим изображения. Фрагменты собраны под статичный кадр."
-        : "Режим текста. Фрагменты собраны как направления для описания.";
+        ? "Image mode. Fragments are written for a still frame."
+        : "Text mode. Fragments are written as directions for a description.";
 }
 
 function bindUi() {
@@ -527,14 +527,14 @@ function bindUi() {
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      copyBtn.textContent = "Скопировано";
+      copyBtn.textContent = "Copied";
       setTimeout(() => {
-        copyBtn.textContent = "Копировать";
+        copyBtn.textContent = "Copy";
       }, 1200);
     } catch {
-      copyBtn.textContent = "Не удалось";
+      copyBtn.textContent = "Copy failed";
       setTimeout(() => {
-        copyBtn.textContent = "Копировать";
+        copyBtn.textContent = "Copy";
       }, 1200);
     }
   });
@@ -562,7 +562,7 @@ function layoutSphere() {
 }
 
 function assignSlots(slots) {
-  const featured = ["солнце", "снег", "зима"];
+  const featured = ["sun", "snow", "winter"];
   const rot = new THREE.Euler(spin.x, spin.y, 0, "XYZ");
   const ranked = slots
     .map((slot, index) => {
