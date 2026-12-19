@@ -4,13 +4,6 @@ This page builds a prompt from one-word directions. On the left is a 3D sphere o
 
 ## How to open
 
-Serve this folder over HTTP. The page loads the vendored Three.js files, so `npm install` is optional.
-
-```bash
-cd prompt-cloud
-python3 -m http.server 8765
-```
-
-Then open http://127.0.0.1:8765/ in a browser.
+Open the published page. These files are a static site and must be served over HTTP. The page loads the vendored Three.js files, so `npm install` is optional.
 
 The page is designed for 100% browser zoom.
