@@ -235,10 +235,67 @@ input[type="range"] { accent-color: var(--gold); padding: 0; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
-  .cloud-pane { min-height: 68vh; }
+  .cloud-pane { min-height: 0; }
   .cloud { min-height: 340px; }
   .glass-card { width: 104px; height: 54px; }
-  .panel { max-height: none; }
+  .panel { max-height: none; overflow: visible; }
   .topbar, .toolbar { margin: 8px 8px 0; padding: 12px; }
   .layout { padding: 8px; }
+}
+
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden; }
+  .topbar, .toolbar {
+    margin: 6px 6px 0;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 14px;
+  }
+  .topbar { align-items: center; }
+  .brand h1 { font-size: 1rem; white-space: nowrap; }
+  .brand p { display: none; }
+  .top-controls { width: 100%; }
+  .top-controls label {
+    flex: 1 1 120px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .idea-field { grid-column: 1 / -1; }
+  .finder {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 8px;
+  }
+  .custom-form { width: 100%; }
+  .custom-form input { flex: 1; }
+  .categories {
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 6px 8px;
+  }
+  .layout { padding: 6px; gap: 8px; }
+  .cloud {
+    height: 292px;
+    min-height: 292px;
+    touch-action: pan-y;
+  }
+  .view-bar { padding: 8px; gap: 6px; }
+  .mode-btn, .ghost-btn, .category-btn, .chip, .primary-btn { padding: 6px 10px; }
+  .hint { padding: 6px 10px 8px; }
+  .panel {
+    max-height: none;
+    overflow: visible;
+    padding: 12px;
+  }
+  .glass-card { width: 96px; height: 50px; padding: 6px 8px; }
+  .glass-word { font-size: 0.82rem; }
+  textarea, input, select { max-width: 100%; }
 }

@@ -104,7 +104,7 @@ function restoreSnapshot(raw) {
 }
 
 function pageSize() {
-  return window.innerWidth < 760 ? 8 : 12;
+  return window.innerWidth < 640 ? 6 : window.innerWidth < 760 ? 8 : 12;
 }
 
 function selectedWords() {

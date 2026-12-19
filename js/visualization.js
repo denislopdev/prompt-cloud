@@ -107,8 +107,8 @@ export function createVisualization(root, handlers) {
     camera.updateMatrixWorld(true);
     group.updateMatrixWorld(true);
     const projected = new THREE.Vector3();
-    const marginX = 78;
-    const marginY = 46;
+    const marginX = width < 640 ? 58 : 78;
+    const marginY = width < 640 ? 34 : 46;
     points.forEach((point) => {
       projected.set(point.x, point.y, point.z).applyMatrix4(group.matrixWorld).project(camera);
       const x = (projected.x * 0.5 + 0.5) * width;
@@ -137,8 +137,8 @@ export function createVisualization(root, handlers) {
         for (let j = i + 1; j < points.length; j += 1) {
           const dx = screen[j].x - screen[i].x;
           const dy = screen[j].y - screen[i].y;
-          const overlapX = 128 - Math.abs(dx);
-          const overlapY = 68 - Math.abs(dy);
+          const overlapX = (width < 640 ? 104 : 128) - Math.abs(dx);
+          const overlapY = (width < 640 ? 58 : 68) - Math.abs(dy);
           if (overlapX <= 0 || overlapY <= 0) continue;
           moved = true;
           const pushX = (dx === 0 ? (i % 2 === 0 ? -1 : 1) : Math.sign(dx)) * (overlapX / 2 + 2);
