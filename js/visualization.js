@@ -46,8 +46,8 @@ export function createVisualization(root, handlers) {
 
   function cardBudget() {
     const cores = navigator.hardwareConcurrency || 4;
-    let count = width < 380 ? 12 : width < 640 ? 14 : width < 900 ? 24 : 36;
-    if (cores <= 4) count = Math.min(count, width < 640 ? 12 : 30);
+    let count = width < 380 ? 8 : width < 640 ? 9 : width < 900 ? 16 : 22;
+    if (cores <= 4) count = Math.min(count, width < 640 ? 8 : 20);
     return count;
   }
 
@@ -164,8 +164,8 @@ export function createVisualization(root, handlers) {
         for (let j = i + 1; j < points.length; j += 1) {
           const dx = screen[j].x - screen[i].x;
           const dy = screen[j].y - screen[i].y;
-          const overlapX = (width < 640 ? 108 : 150) - Math.abs(dx);
-          const overlapY = (width < 640 ? 58 : 78) - Math.abs(dy);
+          const overlapX = (width < 640 ? 156 : 196) - Math.abs(dx);
+          const overlapY = (width < 640 ? 56 : 64) - Math.abs(dy);
           if (overlapX <= 0 || overlapY <= 0) continue;
           moved = true;
           const pushX = (dx === 0 ? (i % 2 === 0 ? -1 : 1) : Math.sign(dx)) * (overlapX / 2 + 2);
@@ -210,6 +210,8 @@ export function createVisualization(root, handlers) {
     card.el.dataset.word = tag.word;
     card.el.dataset.family = glassFamily(tag.category);
     card.el.querySelector(".glass-word").textContent = tag.label;
+    card.el.setAttribute("aria-label", tag.label);
+    card.el.replaceChildren(card.el.querySelector(".glass-word"), card.el.querySelector(".glass-mark"));
     card.el.classList.toggle("is-selected", selectedWords.has(tag.word));
     card.el.classList.toggle("is-match", Boolean(searchMatches && searchMatches.has(tag.word)));
     card.el.classList.toggle("is-dim", Boolean(searchMatches && !searchMatches.has(tag.word)));
@@ -566,6 +568,28 @@ export function createVisualization(root, handlers) {
     });
     if (!paused) replaceFarCards(now);
     renderer.render(scene, camera);
+    hideCollidingCards();
+  }
+
+  function rectsOverlap(a, b, gap) {
+    return !(a.right + gap <= b.left || a.left >= b.right + gap || a.bottom + gap <= b.top || a.top >= b.bottom + gap);
+  }
+
+  function hideCollidingCards() {
+    const ranked = cards.map((card) => {
+      card.object.getWorldPosition(world);
+      return {
+        card,
+        dist: camera.position.distanceTo(world),
+        rect: card.el.getBoundingClientRect(),
+      };
+    }).sort((a, b) => a.dist - b.dist);
+    const kept = [];
+    ranked.forEach((item) => {
+      const collide = kept.some((other) => rectsOverlap(item.rect, other.rect, 6));
+      item.card.el.classList.toggle("is-occluded", collide);
+      if (!collide) kept.push(item);
+    });
   }
   frameId = requestAnimationFrame(frame);
 

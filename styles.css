@@ -403,14 +403,18 @@ textarea { resize: vertical; min-height: 72px; }
 
 .glass-card {
   position: relative;
-  width: 112px;
-  height: 52px;
+  width: max-content;
+  min-width: 88px;
+  max-width: 240px;
+  height: 46px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
-  padding: 8px 10px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
   color: var(--text);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 46%),
@@ -427,7 +431,21 @@ textarea { resize: vertical; min-height: 72px; }
 .glass-card[data-family="style"] { background: linear-gradient(180deg, rgba(255,255,255,0.16), transparent 46%), var(--family-style); }
 .glass-card[data-family="camera"] { background: linear-gradient(180deg, rgba(255,255,255,0.16), transparent 46%), var(--family-camera); }
 .glass-card[data-family="environment"] { background: linear-gradient(180deg, rgba(255,255,255,0.16), transparent 46%), var(--family-environment); }
-.glass-word { font-weight: 650; font-size: 0.9rem; line-height: 1.15; text-align: center; }
+.glass-word {
+  display: block;
+  max-width: 100%;
+  font-weight: 650;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.glass-card.is-occluded {
+  visibility: hidden;
+  pointer-events: none;
+}
 .glass-mark {
   position: absolute;
   top: 7px;
@@ -454,7 +472,7 @@ textarea { resize: vertical; min-height: 72px; }
 body[data-theme="light"] .glass-card { color: #163040; }
 
 @media (max-width: 820px) {
-  .glass-card { width: 92px; height: 46px; }
+  .glass-card { min-width: 76px; max-width: 200px; height: 42px; padding: 0 12px; }
 }
 
 @media (max-width: 760px) {
@@ -485,7 +503,7 @@ body[data-theme="light"] .glass-card { color: #163040; }
   .collection-track { max-width: 100%; }
   .collection-tools { justify-content: flex-end; }
   .create-btn { flex: 1; }
-  .glass-card { width: 84px; height: 42px; padding: 6px 8px; }
+  .glass-card { min-width: 72px; max-width: 188px; height: 40px; padding: 0 10px; }
   .glass-word { font-size: 0.78rem; }
 }
 
