@@ -226,3 +226,63 @@ export function contradictionsFor(words) {
   const set = new Set(words);
   return CONTRADICTIONS.filter(([a, b]) => set.has(a) && set.has(b)).map(([a, b]) => `${a} and ${b}`);
 }
+
+const FAMILY_MAP = {
+  Weather: "weather",
+  Seasons: "nature",
+  Sky: "weather",
+  Water: "environment",
+  Forest: "nature",
+  Mountains: "nature",
+  Desert: "environment",
+  Coast: "environment",
+  Countryside: "nature",
+  City: "environment",
+  Architecture: "environment",
+  Interiors: "environment",
+  Light: "lighting",
+  Lighting: "lighting",
+  Color: "style",
+  Colors: "style",
+  Camera: "camera",
+  "Camera Angle": "camera",
+  "Camera Movement": "camera",
+  Motion: "camera",
+  People: "subject",
+  Animals: "nature",
+  Plants: "nature",
+  Materials: "environment",
+  Food: "subject",
+  Mood: "style",
+  Subject: "subject",
+  Environment: "environment",
+  "Visual Style": "style",
+  "Animation Style": "style",
+  Realism: "style",
+  "Special Effects": "style",
+  Composition: "camera",
+  Textures: "environment",
+  "Sound Effects": "environment",
+  "Writing Style": "style",
+  "Tone of Voice": "style",
+  Audience: "subject",
+  "Negative Prompt": "camera",
+};
+
+export function glassFamily(category) {
+  return FAMILY_MAP[category] || "subject";
+}
+
+export function searchLibrary(library, query, limit = 12) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  const starts = [];
+  const contains = [];
+  library.tags.forEach((tag) => {
+    const word = tag.word;
+    const label = tag.label.toLowerCase();
+    if (word.startsWith(needle) || label.startsWith(needle)) starts.push(tag);
+    else if (word.includes(needle) || label.includes(needle)) contains.push(tag);
+  });
+  return [...starts, ...contains].slice(0, limit);
+}

@@ -28,3 +28,11 @@ export function loadFavorites() {
 export function saveFavorites(words) {
   saveJson("favorites", words);
 }
+
+export function loadSession() {
+  return loadJson("session", null);
+}
+
+export function saveSession(session) {
+  saveJson("session", session);
+}
